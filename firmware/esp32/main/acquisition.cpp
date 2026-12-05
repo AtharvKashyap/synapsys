@@ -8,10 +8,86 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+
 namespace acquisition {
 namespace {
 
 constexpr const char* kTag = "acq";
+
+#if CONFIG_IDF_TARGET_ESP32
+// Classic ESP32 modules (WROOM-32): GPIO 6-11 are the module's SPI flash. Driving them
+// crashes or locks up the chip, so refuse to build with an ADS1299 line on them.
+constexpr bool flash_pin(int gpio) { return gpio >= 6 && gpio <= 11; }
+static_assert(!flash_pin(CONFIG_SYNAPSYS_PIN_SCLK) && !flash_pin(CONFIG_SYNAPSYS_PIN_MOSI) &&
+                  !flash_pin(CONFIG_SYNAPSYS_PIN_MISO) && !flash_pin(CONFIG_SYNAPSYS_PIN_CS) &&
+                  !flash_pin(CONFIG_SYNAPSYS_PIN_DRDY) && !flash_pin(CONFIG_SYNAPSYS_PIN_START) &&
+                  !flash_pin(CONFIG_SYNAPSYS_PIN_RESET) && !flash_pin(CONFIG_SYNAPSYS_PIN_PWDN),
+              "ADS1299 pin on GPIO 6-11 (module flash) on a classic ESP32: set the board's "
+              "pins (team PCB: firmware/esp32/sdkconfig.wroom32.defaults)");
+#endif
+
+// Electrode names of ADS CH1..CH8, parsed once from the Kconfig list.
+struct ChannelNames {
+  char name[8][12] = {};
+  ChannelNames() {
+    const char* p = CONFIG_SYNAPSYS_ADS_CH_NAMES;
+    for (int ch = 0; ch < 8; ++ch) {
+      const char* end = p ? std::strchr(p, ',') : nullptr;
+      const size_t len = p ? (end ? static_cast<size_t>(end - p) : std::strlen(p)) : 0;
+      if (len > 0 && len < sizeof(name[ch])) {
+        std::memcpy(name[ch], p, len);
+      } else {
+        std::snprintf(name[ch], sizeof(name[ch]), "CH%d", ch + 1);
+      }
+      p = (p && end) ? end + 1 : nullptr;
+    }
+  }
+};
+
+const ChannelNames& names() {
+  static const ChannelNames n;
+  return n;
+}
+
+#if CONFIG_SYNAPSYS_ADS_STATS_EVERY_S > 0
+// Per-channel running sums over one statistics block (all powered channels, uV).
+struct StatsAcc {
+  uint32_t n = 0;
+  double sum[app::kAdsMaxChannels] = {}, sumsq[app::kAdsMaxChannels] = {};
+  double lo[app::kAdsMaxChannels] = {}, hi[app::kAdsMaxChannels] = {};
+
+  void add(const uint8_t* frame, int n_ch, double lsb_uv) {
+    for (int c = 0; c < n_ch; ++c) {
+      const double v = static_cast<double>(ads1299::Device::to_int24(&frame[3 + 3 * c])) * lsb_uv;
+      sum[c] += v;
+      sumsq[c] += v * v;
+      if (n == 0 || v < lo[c]) lo[c] = v;
+      if (n == 0 || v > hi[c]) hi[c] = v;
+    }
+    ++n;
+  }
+  void emit(const app::Context& ctx, uint8_t powered, int n_ch) {
+    app::Event ev{};
+    ev.type = app::EventType::kAdsStats;
+    ev.ads.n = n;
+    ev.ads.powered_mask = powered;
+    for (int c = 0; c < n_ch; ++c) {
+      const double mean = sum[c] / n;
+      const double var = sumsq[c] / n - mean * mean;
+      ev.ads.mean[c] = static_cast<float>(mean);
+      ev.ads.pp[c] = static_cast<float>(hi[c] - lo[c]);
+      ev.ads.rms[c] = static_cast<float>(var > 0.0 ? std::sqrt(var) : 0.0);
+    }
+    if (xQueueSend(ctx.events, &ev, 0) != pdTRUE) {
+      ctx.decoder->events_dropped.fetch_add(1, std::memory_order_relaxed);
+    }
+    *this = StatsAcc{};
+  }
+};
+#endif
 
 struct TaskArgs {
   app::Context ctx;
@@ -54,6 +130,18 @@ void acquisition_task(void* /*arg*/) {
     used |= bit;
   }
 
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+  // The all-channel raw stream names every channel; the decoder's must be O1/Oz/O2/POz so
+  // the laptop tools select the same data the decoder uses.
+  for (int c = 0; c < synapsys::kChannels; ++c) {
+    if (std::strcmp(channel_name(kChannelMap[c]), app::kChannelNames[c]) != 0) {
+      ESP_LOGE(kTag, "SYNAPSYS_ADS_CH_NAMES names CH%d \"%s\" but the decoder maps %s there",
+               kChannelMap[c] + 1, channel_name(kChannelMap[c]), app::kChannelNames[c]);
+      fail_forever(st, "channel names (Kconfig) disagree with the decoder channel map");
+    }
+  }
+#endif
+
   ads1299::Pins pins{};
   pins.sclk = CONFIG_SYNAPSYS_PIN_SCLK;
   pins.mosi = CONFIG_SYNAPSYS_PIN_MOSI;
@@ -86,6 +174,12 @@ void acquisition_task(void* /*arg*/) {
   set.bias = false;
 #endif
   set.used_mask = used;
+#if CONFIG_SYNAPSYS_ADS_INPUT_SHORTED
+  set.input_shorted = true;
+#endif
+#if CONFIG_SYNAPSYS_ADS_POWER_ALL
+  set.power_all = true;
+#endif
 
   ESP_LOGI(kTag, "pins: SCLK %d MOSI %d MISO %d CS %d DRDY %d START %d RESET %d PWDN %d; "
            "SCLK %d kHz; map O1=CH%d Oz=CH%d O2=CH%d POz=CH%d",
@@ -118,9 +212,17 @@ void acquisition_task(void* /*arg*/) {
 
   const TickType_t timeout = pdMS_TO_TICKS(CONFIG_SYNAPSYS_DRDY_TIMEOUT_MS);
   const double lsb = static_cast<double>(s_dev.lsb_volts());
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+  app::g_raw_lsb_v = lsb;
+  app::g_raw_n_channels.store(s_dev.num_channels());
+#endif
   uint8_t frame[ads1299::kMaxFrameBytes];
   uint32_t seq = 0;
   uint32_t consecutive_timeouts = 0;
+#if CONFIG_SYNAPSYS_ADS_STATS_EVERY_S > 0
+  static StatsAcc stats;  // static: keep ~300 bytes off the task stack
+  constexpr uint32_t kStatsBlock = 250u * CONFIG_SYNAPSYS_ADS_STATS_EVERY_S;
+#endif
 
   for (;;) {
     const uint32_t n = ulTaskNotifyTake(pdTRUE, timeout);
@@ -144,12 +246,21 @@ void acquisition_task(void* /*arg*/) {
     if (!ads1299::Device::status_ok(frame)) {
       st->bad_status.fetch_add(1, std::memory_order_relaxed);
     }
+#if CONFIG_SYNAPSYS_ADS_STATS_EVERY_S > 0
+    stats.add(frame, s_dev.num_channels(), lsb * 1e6);
+    if (stats.n >= kStatsBlock) stats.emit(ctx, s_dev.powered_mask(), s_dev.num_channels());
+#endif
 
     app::Sample s;
     for (int c = 0; c < synapsys::kChannels; ++c) {
       const int32_t code = ads1299::Device::to_int24(&frame[3 + 3 * kChannelMap[c]]);
       s.v[c] = static_cast<double>(code) * lsb;
     }
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+    for (int c = 0; c < s_dev.num_channels(); ++c) {
+      s.code[c] = ads1299::Device::to_int24(&frame[3 + 3 * c]);
+    }
+#endif
     s.seq = seq;
     s.flags = (seq == 0) ? app::kFlagStreamStart : 0;
     s.stream = 0;
@@ -167,6 +278,10 @@ void acquisition_task(void* /*arg*/) {
 }
 
 }  // namespace
+
+const char* channel_name(int ch) {
+  return (ch >= 0 && ch < 8) ? names().name[ch] : "?";
+}
 
 bool start(const app::Context& ctx, bool test_signal) {
   s_args.ctx = ctx;

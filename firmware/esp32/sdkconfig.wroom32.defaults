@@ -9,13 +9,23 @@ CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 # Console: UART0 = GPIO1 TX / GPIO3 RX, wired to the CH340 (no native USB on this chip).
 # Set by the mode overlay: sdkconfig.uart.defaults (115200) or the live demo's 921600 overlay.
 
-# ADS1299 pins: PLACEHOLDERS (VSPI) until checked against the PCB schematic.
-# GPIO 6-11 are the module's internal flash; GPIO 0/2/5/12/15 are strapping pins.
+# ADS1299 pins, from the PCB netlist (EEG_analog project, 2026-12-05). SPI on the VSPI pins.
+# GPIO 6-11 are the module's internal flash (the firmware refuses to build with them).
+# Strapping pins in use: IO5 (CS, idles high: fine) and IO12 (RESET#): IO12 must be LOW at
+# power-up or the module selects 1.8 V flash and fails to boot -> never pull RESET# up.
+# ADS CLK pin is not connected; CLKSEL is pulled high (internal 2.048 MHz oscillator).
 CONFIG_SYNAPSYS_PIN_SCLK=18
 CONFIG_SYNAPSYS_PIN_MOSI=23
 CONFIG_SYNAPSYS_PIN_MISO=19
 CONFIG_SYNAPSYS_PIN_CS=5
-CONFIG_SYNAPSYS_PIN_DRDY=4
-CONFIG_SYNAPSYS_PIN_START=-1
-CONFIG_SYNAPSYS_PIN_RESET=-1
-CONFIG_SYNAPSYS_PIN_PWDN=-1
+CONFIG_SYNAPSYS_PIN_DRDY=27
+CONFIG_SYNAPSYS_PIN_START=14
+CONFIG_SYNAPSYS_PIN_RESET=12
+CONFIG_SYNAPSYS_PIN_PWDN=13
+# Team headset on header H1 ("+" pins; the "-" pins stay empty, SRB1 is the common reference):
+#   CH1 O1 = pin 16, CH2 Oz = 14, CH3 O2 = 12, CH4 POz = 10,
+#   CH5 P1 = pin 8,  CH6 P2 = 6,  CH7 PO3 = 4, CH8 PO4 = 2;
+#   front: F1 (reference) -> SRB1 = pin 19, F2 (bias / driven ground) -> BIAS = pin 17.
+# The decoder uses CH1-CH4 (O1, Oz, O2, POz = the default map); all 8 are streamed by the
+# ads_* builds with these names.
+CONFIG_SYNAPSYS_ADS_CH_NAMES="O1,Oz,O2,POz,P1,P2,PO3,PO4"

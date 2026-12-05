@@ -41,10 +41,14 @@ struct Settings {
   int gain = 24;              // 1, 2, 4, 6, 8, 12, 24
   float vref_volts = 4.5f;
   bool test_signal = false;   // CONFIG2.INT_CAL + CHnSET mux = test
+  bool input_shorted = false; // CHnSET mux = input shorted (noise floor); test_signal wins
   bool srb1 = true;           // MISC1.SRB1
   bool srb2 = false;          // CHnSET.SRB2 on used channels
   bool bias = false;          // CONFIG3 bias buffer + BIAS_SENSP/N on used channels
-  uint8_t used_mask = 0x0F;   // bit k = ADS channel k+1 used; others powered down
+  uint8_t used_mask = 0x0F;   // bit k = ADS channel k+1 used (decoder channels)
+  bool power_all = false;     // diagnostics: power up every channel, not only used_mask
+                              // (with normal inputs bias then senses every powered channel:
+                              //  power only channels that have an electrode)
 };
 
 class Device {
@@ -62,6 +66,7 @@ class Device {
   esp_err_t read_frame(uint8_t* buf);
 
   int num_channels() const { return n_channels_; }
+  uint8_t powered_mask() const { return powered_mask_; }  // valid after init()
   size_t frame_bytes() const { return 3 + 3 * static_cast<size_t>(n_channels_); }
   uint8_t id() const { return id_; }
   float lsb_volts() const { return lsb_volts_; }  // 2 * VREF / GAIN / 2^24
@@ -88,6 +93,7 @@ class Device {
   Settings set_{};
   uint8_t id_ = 0;
   int n_channels_ = 0;
+  uint8_t powered_mask_ = 0;
   float lsb_volts_ = 0.0f;
 };
 

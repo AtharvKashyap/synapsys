@@ -154,6 +154,33 @@ menu "SynapSys BCI"
                 Powers the bias buffer with internal BIASREF and derives the bias signal
                 from the used channels. Requires a bias electrode on the BIAS_OUT pin.
 
+        config SYNAPSYS_ADS_INPUT_SHORTED
+            bool "Diagnostics: short every channel's inputs (noise-floor test)"
+            depends on SYNAPSYS_INPUT_ADS1299
+            default n
+            help
+                CHnSET mux = 001: each channel measures its own shorted inputs, so the output
+                is the ADS1299 + PCB noise floor. Decoder labels are meaningless.
+        config SYNAPSYS_ADS_POWER_ALL
+            bool "Diagnostics: power up all ADS channels (not only O1/Oz/O2/POz)"
+            default n
+            help
+                The decoder still uses only the four mapped channels; the others are only
+                measured for the per-channel statistics (SYNAPSYS_ADS_STATS_EVERY_S).
+        config SYNAPSYS_ADS_CH_NAMES
+            string "Electrode names of ADS CH1..CH8 (comma-separated, raw-stream header)"
+            default "O1,Oz,O2,POz,CH5,CH6,CH7,CH8"
+            help
+                Used when the raw stream carries every channel (SYNAPSYS_RAW_ALL_CHANNELS).
+                The names at the channels mapped to O1/Oz/O2/POz must be exactly those
+                (checked at start-up), so the laptop tools can select them by name.
+        config SYNAPSYS_ADS_STATS_EVERY_S
+            int "Print per-channel statistics for every ADS channel every N s (0 = off)"
+            range 0 60
+            default 0
+            help
+                SSVEP {"event":"ads_stats",...}: mean, peak-to-peak and RMS (AC) in uV for
+                each powered channel. Only ADS1299 input modes produce it.
         config SYNAPSYS_DRDY_TIMEOUT_MS
             int "DRDY timeout (ms) counted as an error"
             range 10 1000
@@ -241,6 +268,15 @@ menu "SynapSys BCI"
                 line; seq is contiguous otherwise. About 11 kB/s: needs the native
                 USB-Serial/JTAG console or a UART at >= 921600 baud. Decisions and
                 commands are unaffected.
+
+        config SYNAPSYS_RAW_ALL_CHANNELS
+            bool "Raw stream carries every ADS1299 channel (CH1..CHn), not only the decoder's 4"
+            depends on SYNAPSYS_RAW_STREAM && (SYNAPSYS_INPUT_ADS1299 || SYNAPSYS_INPUT_ADS1299_TEST)
+            default n
+            help
+                RAW lines then hold one value per ADS channel in channel order, named in
+                raw_info by SYNAPSYS_ADS_CH_NAMES; the decoder still uses O1/Oz/O2/POz and the
+                values of those channels are exactly what it receives. 8 channels: ~25 kB/s.
 
         config SYNAPSYS_RAW_QUEUE_LEN
             int "Raw-sample output queue length (samples)"

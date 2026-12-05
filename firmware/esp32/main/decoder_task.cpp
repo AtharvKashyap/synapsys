@@ -41,6 +41,9 @@ bool s_raw_start_lost = false;
 void queue_raw(const app::Sample& s, uint32_t seq, bool stream_start) {
   app::RawSample rs;
   for (int c = 0; c < synapsys::kChannels; ++c) rs.v[c] = s.v[c];
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+  for (int c = 0; c < 8; ++c) rs.code[c] = s.code[c];
+#endif
   rs.seq = seq;
   rs.stream = s.stream;
   rs.lost_before = s_raw_lost;

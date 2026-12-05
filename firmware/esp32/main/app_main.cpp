@@ -155,8 +155,14 @@ extern "C" void app_main(void) {
   if (ctx.raw == nullptr) {
     ESP_LOGE(kTag, "raw queue allocation failed; raw stream disabled");
   } else {
-    ESP_LOGI(kTag, "raw stream ON: \"RAW <seq> <O1> <Oz> <O2> <POz>\" (uV) per sample, "
-             "queue %d x %u B", CONFIG_SYNAPSYS_RAW_QUEUE_LEN, static_cast<unsigned>(sizeof(app::RawSample)));
+    ESP_LOGI(kTag, "raw stream ON: \"RAW <seq> %s\" (uV) per sample, "
+             "queue %d x %u B",
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+             "<every ADS channel, CH1..CHn>",
+#else
+             "<O1> <Oz> <O2> <POz>",
+#endif
+             CONFIG_SYNAPSYS_RAW_QUEUE_LEN, static_cast<unsigned>(sizeof(app::RawSample)));
   }
 #endif
 

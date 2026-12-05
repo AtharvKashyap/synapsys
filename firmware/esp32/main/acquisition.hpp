@@ -11,4 +11,8 @@ namespace acquisition {
 // test_signal = true selects the ADS1299 internal test signal on the used channels.
 bool start(const app::Context& ctx, bool test_signal);
 
+// Electrode name of ADS channel ch (0-based) from CONFIG_SYNAPSYS_ADS_CH_NAMES, or "CH<n>"
+// when the list is shorter. Valid at any time (parsed on first use, read-only after).
+const char* channel_name(int ch);
+
 }  // namespace acquisition

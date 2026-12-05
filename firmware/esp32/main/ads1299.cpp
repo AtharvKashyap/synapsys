@@ -227,17 +227,22 @@ esp_err_t Device::init(const Pins& pins, const Settings& settings) {
   writes[nw++] = {kRegConfig1, 0x96, 0xFF};  // daisy off, CLK out off, 250 SPS
   writes[nw++] = {kRegConfig2, static_cast<uint8_t>(set_.test_signal ? 0xD0 : 0xC0), 0xFF};
   writes[nw++] = {kRegLoff, 0x00, 0xFF};
+  powered_mask_ = set_.power_all ? chan_bits : static_cast<uint8_t>(set_.used_mask & chan_bits);
+  // CHnSET[2:0] input mux: 000 normal, 001 shorted, 101 test signal.
+  const uint8_t mux = set_.test_signal ? 0x05 : (set_.input_shorted ? 0x01 : 0x00);
   for (int ch = 0; ch < n_channels_; ++ch) {
     uint8_t v;
-    if (set_.used_mask & (1u << ch)) {
-      v = static_cast<uint8_t>((gcode << 4) | (set_.srb2 ? 0x08 : 0x00) |
-                               (set_.test_signal ? 0x05 : 0x00));
+    if (powered_mask_ & (1u << ch)) {
+      v = static_cast<uint8_t>((gcode << 4) | (set_.srb2 ? 0x08 : 0x00) | mux);
     } else {
       v = 0x81;  // powered down, input shorted
     }
     writes[nw++] = {static_cast<uint8_t>(kRegCh1Set + ch), v, 0xFF};
   }
-  const uint8_t bias_mask = set_.bias ? static_cast<uint8_t>(set_.used_mask & chan_bits) : 0;
+  // Bias senses the electrodes in use: the decoder channels, or every powered channel when
+  // all are powered for EEG (diagnostic test/shorted inputs never drive the bias).
+  const uint8_t sensed = (set_.power_all && mux == 0) ? powered_mask_ : set_.used_mask;
+  const uint8_t bias_mask = set_.bias ? static_cast<uint8_t>(sensed & chan_bits) : 0;
   writes[nw++] = {kRegBiasSensP, bias_mask, chan_bits};
   writes[nw++] = {kRegBiasSensN, bias_mask, chan_bits};
   writes[nw++] = {kRegLoffSensP, 0x00, chan_bits};
@@ -271,11 +276,14 @@ esp_err_t Device::init(const Pins& pins, const Settings& settings) {
   }
 
   lsb_volts_ = 2.0f * set_.vref_volts / static_cast<float>(set_.gain) / 16777216.0f;
-  ESP_LOGI(kTag, "gain %d, VREF %.3f V -> LSB %.4g uV; SRB1 %s, SRB2 %s, bias %s, %s input",
+  ESP_LOGI(kTag,
+           "gain %d, VREF %.3f V -> LSB %.4g uV; SRB1 %s, SRB2 %s, bias %s, %s input, "
+           "powered channels 0x%02X",
            set_.gain, static_cast<double>(set_.vref_volts),
            static_cast<double>(lsb_volts_) * 1e6, set_.srb1 ? "on" : "off",
            set_.srb2 ? "on" : "off", set_.bias ? "on" : "off",
-           set_.test_signal ? "TEST-SIGNAL" : "normal");
+           set_.test_signal ? "TEST-SIGNAL" : (set_.input_shorted ? "SHORTED" : "normal"),
+           powered_mask_);
   return ESP_OK;
 }
 

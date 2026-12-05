@@ -1,5 +1,7 @@
 #include "serial_output.hpp"
 
+#include "acquisition.hpp"
+
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -189,6 +191,38 @@ void print_ack(const app::Event& ev) {
   l.emit();
 }
 
+// {"event":"ads_stats","n":250,"units":"uV","ch":[1,..],"mean":[..],"pp":[..],"rms":[..]}
+// One entry per powered ADS channel (ch = 1-based ADS channel number).
+void print_ads_stats(const app::Event& ev) {
+  const app::AdsStats& a = ev.ads;
+  Line l;
+  l.add("{\"event\":\"ads_stats\",\"n\":%u,\"units\":\"uV\",\"ch\":[",
+        static_cast<unsigned>(a.n));
+  const char* sep = "";
+  for (int c = 0; c < app::kAdsMaxChannels; ++c) {
+    if (a.powered_mask & (1u << c)) {
+      l.add("%s%d", sep, c + 1);
+      sep = ",";
+    }
+  }
+  const struct {
+    const char* key;
+    const float* v;
+  } cols[] = {{"mean", a.mean}, {"pp", a.pp}, {"rms", a.rms}};
+  for (const auto& col : cols) {
+    l.add("],\"%s\":[", col.key);
+    sep = "";
+    for (int c = 0; c < app::kAdsMaxChannels; ++c) {
+      if (a.powered_mask & (1u << c)) {
+        l.add("%s%.3f", sep, static_cast<double>(col.v[c]));
+        sep = ",";
+      }
+    }
+  }
+  l.add("]}");
+  l.emit();
+}
+
 void print_timing(const app::Event& ev) {
   Line l;
   l.add("{\"event\":\"timing\",\"n\":%u,\"min_ms\":%.3f,\"avg_ms\":%.3f,\"max_ms\":%.3f}",
@@ -234,9 +268,15 @@ void print_raw_info(uint8_t stream) {
   Line l;
   l.add("{\"event\":\"raw_info\",\"fs\":%g,\"units\":\"uV\",\"channels\":[",
         s_ctx.cfg->sample_rate_hz);
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+  for (int c = 0; c < app::g_raw_n_channels.load(); ++c) {
+    l.add("%s\"%s\"", c ? "," : "", acquisition::channel_name(c));
+  }
+#else
   for (int c = 0; c < synapsys::kChannels; ++c) {
     l.add("%s\"%s\"", c ? "," : "", app::kChannelNames[c]);
   }
+#endif
   l.add("],\"source\":\"%s\",\"stream\":\"%s\"}", s_ctx.source_name, raw_stream_name(stream));
   l.emit();
 }
@@ -252,7 +292,7 @@ void print_raw_gap(const app::RawSample& r) {
 // Prints every queued raw sample (no flush per line; the caller flushes once).
 void drain_raw() {
   app::RawSample r;
-  char buf[160];
+  char buf[256];
   bool any = false;
   while (xQueueReceive(s_ctx.raw, &r, 0) == pdTRUE) {
     any = true;
@@ -262,9 +302,21 @@ void drain_raw() {
     if (r.lost_before > 0 && !gap_here) print_raw_gap(r);
     if (r.start) print_raw_info(r.stream);
     if (gap_here) print_raw_gap(r);
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+    // Every ADS channel, CH1..CHn. code * lsb is computed exactly as the acquisition task
+    // computes the decoder's input, so the decoder channels print the same values.
+    int n = snprintf(buf, sizeof(buf), "RAW %u", static_cast<unsigned>(r.seq));
+    const int n_ch = app::g_raw_n_channels.load();
+    for (int c = 0; c < n_ch && n > 0 && n < static_cast<int>(sizeof(buf)) - 16; ++c) {
+      n += snprintf(buf + n, sizeof(buf) - n, " %.3f",
+                    static_cast<double>(r.code[c]) * app::g_raw_lsb_v * 1e6);
+    }
+    if (n > 0 && n < static_cast<int>(sizeof(buf)) - 1) buf[n++] = '\n';
+#else
     const int n = snprintf(buf, sizeof(buf), "RAW %u %.3f %.3f %.3f %.3f\n",
                            static_cast<unsigned>(r.seq), r.v[0] * 1e6, r.v[1] * 1e6,
                            r.v[2] * 1e6, r.v[3] * 1e6);
+#endif
     if (n > 0) fwrite(buf, 1, static_cast<size_t>(n) < sizeof(buf) ? n : sizeof(buf) - 1, stdout);
   }
   if (any) fflush(stdout);
@@ -340,6 +392,7 @@ void output_task(void* /*arg*/) {
         case app::EventType::kPassSummary: print_summary(ev); break;
         case app::EventType::kEval: print_eval(ev); break;
         case app::EventType::kAck: print_ack(ev); break;
+        case app::EventType::kAdsStats: print_ads_stats(ev); break;
       }
     }
     led_tick();

@@ -9,10 +9,15 @@ Stages and what must hold:
     replay     replay_summary PASS on every pass seen; fs 245-255; dropped 0
     ads_test   ADS1299 ID found, register read-back ok; fs 245-255; no DRDY timeouts /
                missed DRDY / SPI errors / bad status; with RAW stream on: ~1 Hz square wave
-               of 1.5-5 mV peak-to-peak on every channel (datasheet: VREF/2400 = 1.875 mV)
+               of 1.5-5 mV peak-to-peak on every channel (datasheet: VREF/2400 = 1.875 mV);
+               with ads_stats on (all channels powered): the same p-p check on CH1-CH8
+    ads_short  as ads_test, inputs shorted inside the chip: per-channel noise from the
+               ads_stats lines, RMS < 1 uV on every powered channel (datasheet typical at
+               gain 24 / 250 SPS: 0.14 uVrms, 0.98 uVpp)
     live       as ads_test without the square-wave check; reports decisions/commands
     soak       live or replay over a long capture: also heap_min stable, no drops at all
 
+Raw-stream builds (team PCB ADS modes) print at 460800 baud: pass --baud 460800.
 Needs pyserial for --port (it ships with ESP-IDF's Python env, or `pip install pyserial`).
 Writes the raw capture to --log so it can be re-checked or archived as evidence.
 """
@@ -29,14 +34,14 @@ from pathlib import Path
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
-def capture(port: str, seconds: float, log: Path) -> list[str]:
+def capture(port: str, seconds: float, log: Path, baud: int = 115200) -> list[str]:
     try:
         import serial
     except ImportError:
         sys.exit("pyserial missing: run inside `. ~/esp/esp-idf/export.sh` or pip install pyserial")
     log.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
-    with serial.Serial(port, 115200, timeout=0.5) as s, log.open("w") as f:
+    with serial.Serial(port, baud, timeout=0.5) as s, log.open("w") as f:
         print(f"capturing {seconds:g} s from {port} -> {log}  (press RST on the board now)")
         t_end = time.monotonic() + seconds
         last_report = 0.0
@@ -79,8 +84,10 @@ def square_wave_check(lines):
     for ln in lines:
         if ln.startswith("RAW "):
             parts = ln.split()
+            if len(parts) < 6 or (vals and len(parts) - 2 != len(vals[0])):
+                continue  # line damaged on the serial link (bytes lost): skip it
             try:
-                vals.append([float(x) for x in parts[2:6]])
+                vals.append([float(x) for x in parts[2:]])
             except ValueError:
                 pass
     if len(vals) < 1000:
@@ -99,7 +106,19 @@ def square_wave_check(lines):
     return res
 
 
-def summarize(lines, stage: str) -> bool:
+def print_ads_stats(stats) -> None:
+    """Median over the captured 1 s blocks, one row per powered ADS channel (uV)."""
+    chans = stats[-1]["ch"]
+    print(f"  ADS channels ({len(stats)} blocks, medians):   mean uV     p-p uV     rms uV")
+    for i, ch in enumerate(chans):
+        cols = []
+        for key in ("mean", "pp", "rms"):
+            vals = sorted(s[key][i] for s in stats if len(s.get(key, [])) > i)
+            cols.append(vals[len(vals) // 2])
+        print(f"    CH{ch}{'':31s}{cols[0]:10.1f} {cols[1]:10.2f} {cols[2]:10.3f}")
+
+
+def summarize(lines, stage: str, seconds: float | None = None) -> bool:
     ev = events(lines)
     ok = True
 
@@ -135,7 +154,7 @@ def summarize(lines, stage: str) -> bool:
                 f"pass {s.get('pass')}: {s.get('passed')} passed, {s.get('failed')} failed, "
                 f"{s.get('missing')} missing",
             )
-    if stage in ("ads_test", "live", "soak") and 'source":"replay' not in text:
+    if stage in ("ads_test", "ads_short", "live", "soak") and 'source":"replay' not in text:
         check("ID = 0x" in text and "no ADS1299 found" not in text, "ADS1299 ID register read")
         check(
             "register read-back mismatch" not in text and "register    wrote" in text,
@@ -154,6 +173,13 @@ def summarize(lines, stage: str) -> bool:
             check(
                 all(245 <= f <= 255 for f in fs_vals),
                 f"sample rate 245-255 Hz (seen {min(fs_vals):.1f}-{max(fs_vals):.1f})",
+            )
+        if seconds and seconds >= 30:  # live capture: the board must not go quiet midway
+            expected = int(seconds // 5) - 3  # health every 5 s; allow boot + start/end slack
+            check(
+                len(health) >= expected,
+                f"output kept coming for the whole capture ({len(health)} health lines, "
+                f"expected >= {expected} in {seconds:g} s)",
             )
         for k in (
             "dropped",
@@ -195,12 +221,39 @@ def summarize(lines, stage: str) -> bool:
         if sq is None:
             print("  [SKIP] square-wave check: enable the RAW stream to check the test signal")
         else:
-            for c, (ptp, f0) in zip(("O1", "Oz", "O2", "POz"), sq, strict=False):
+            info = [e for e in ev if e.get("event") == "raw_info"]
+            names = (info[-1].get("channels") if info else None) or ["O1", "Oz", "O2", "POz"]
+            for c, (ptp, f0) in zip(names, sq, strict=False):
                 check(
                     1.5 <= ptp <= 5.0 and 0.5 <= f0 <= 2.5,
                     f"{c}: test signal {ptp:.2f} mV p-p at {f0:.2f} Hz "
                     "(expect ~1.9 or ~3.75 mV, ~1 Hz)",
                 )
+    stats = [
+        e
+        for e in ev
+        if e.get("event") == "ads_stats"
+        and all(len(e.get(k, [])) == len(e.get("ch", [])) > 0 for k in ("mean", "pp", "rms"))
+    ][2:]  # complete lines only (bytes can be lost on the link); skip settling blocks
+    if stats:
+        print_ads_stats(stats)
+        chans = stats[-1]["ch"]
+        if stage == "ads_test":
+            for i, ch in enumerate(chans):
+                pps = sorted(s["pp"][i] / 1000.0 for s in stats)
+                med = pps[len(pps) // 2]
+                check(1.5 <= med <= 5.0, f"CH{ch}: test signal {med:.2f} mV p-p (1 s blocks)")
+        if stage == "ads_short":
+            for i, ch in enumerate(chans):
+                rms = sorted(s["rms"][i] for s in stats)
+                med = rms[len(rms) // 2]
+                check(med < 1.0, f"CH{ch}: shorted-input noise {med:.3f} uVrms (gate < 1 uVrms)")
+    elif stage in ("ads_test", "ads_short"):
+        print("  [SKIP] no ads_stats lines (SYNAPSYS_ADS_STATS_EVERY_S = 0)")
+        if stage == "ads_short":
+            check(
+                False, "ads_short needs the ads_stats lines (build with firmware/tools/wroom32.sh)"
+            )
     if cmds:
         print("commands:", ", ".join(f"{c.get('label')}@t={c.get('t')}" for c in cmds[:20]))
     print(f"\nOVERALL ({stage}): {'PASS' if ok else 'FAIL'}")
@@ -212,15 +265,18 @@ def main(argv=None) -> int:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--port")
     src.add_argument("--from-log", type=Path)
-    ap.add_argument("--stage", choices=("replay", "ads_test", "live", "soak"), required=True)
+    ap.add_argument(
+        "--stage", choices=("replay", "ads_test", "ads_short", "live", "soak"), required=True
+    )
+    ap.add_argument("--baud", type=int, default=115200, help="460800 for the team PCB ADS builds")
     ap.add_argument("--seconds", type=float, default=60)
     ap.add_argument("--log", type=Path, default=Path("logs/board_check.log"))
     args = ap.parse_args(argv)
     if args.port:
-        lines = capture(args.port, args.seconds, args.log)
+        lines = capture(args.port, args.seconds, args.log, args.baud)
     else:
         lines = [ANSI.sub("", ln) for ln in args.from_log.read_text(errors="replace").splitlines()]
-    return 0 if summarize(lines, args.stage) else 1
+    return 0 if summarize(lines, args.stage, args.seconds if args.port else None) else 1
 
 
 if __name__ == "__main__":

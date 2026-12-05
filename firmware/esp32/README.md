@@ -3,8 +3,8 @@
 Two boards are supported:
 - **Our PCB: ESP32-WROOM-32** (classic ESP32) + ADS1299, USB-C through a CH340 USB-serial chip
   (`/dev/cu.usbserial-…`). Build it with `-D IDF_TARGET=esp32` and the settings file
-  `sdkconfig.wroom32.defaults`, layered last (see "Our PCB" below). Its ADS1299 pins are still
-  placeholders until checked against the schematic.
+  `sdkconfig.wroom32.defaults` (ADS1299 pin map from the PCB netlist). Easiest:
+  `firmware/tools/wroom32.sh MODE [PORT]` (see "Our PCB" below).
 - **ESP32-S3 dev board** (DevKitC-1 / YD-ESP32-S3): the default build described in the rest
   of this file.
 
@@ -38,6 +38,24 @@ idf.py size                               # flash / RAM usage
 ```
 
 ### Our PCB (ESP32-WROOM-32)
+
+One command per mode (builds into `build_wroom32`, flashes when a port is given):
+
+| Mode | What runs | Check |
+|---|---|---|
+| `replay` | embedded fixtures vs Python | `board_check.py --stage replay` |
+| `host` | laptop feeds Wang EEG | `scripts/esp32_benchmark.py` |
+| `ads_test` | ADS1299 internal test signal, all 8 channels | `board_check.py --stage ads_test --baud 460800` |
+| `ads_short` | ADS1299 inputs shorted (noise floor), all 8 channels | `board_check.py --stage ads_short --baud 460800` |
+| `ads_live` | electrodes (O1/Oz/O2/POz = CH1-4, SRB1 reference, bias on) | `board_check.py --stage live --baud 460800` |
+
+```bash
+firmware/tools/wroom32.sh ads_test /dev/cu.usbserial-XXXX
+```
+Verified 2026-12-05 (`docs/report/pcb/PCB_BRINGUP_REPORT.md`): ID 0x3E, all registers
+read back, test signal 3.74 mV p-p on CH1-8, noise 0.135-0.141 uVrms on CH1-8.
+
+Manual equivalent:
 
 ```bash
 . ~/esp/esp-idf/export.sh

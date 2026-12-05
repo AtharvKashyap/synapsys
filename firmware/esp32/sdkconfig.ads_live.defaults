@@ -1,0 +1,13 @@
+# ADS1299 bring-up 3: live EEG, all 8 channels to the laptop (decoder: O1/Oz/O2/POz).
+# Wiring and channel names: see sdkconfig.wroom32.defaults (team headset P1 P2 PO3 POz PO4
+# O1 Oz O2, F1 reference -> SRB1, F2 -> BIAS).
+# Safety: laptop on battery with the charger unplugged (or a USB isolator).
+# Thresholds stay off (uncalibrated). Bluetooth off: the console carries everything.
+CONFIG_SYNAPSYS_INPUT_ADS1299=y
+CONFIG_SYNAPSYS_ADS_BIAS=y
+CONFIG_SYNAPSYS_ADS_POWER_ALL=y
+CONFIG_SYNAPSYS_ADS_STATS_EVERY_S=1
+CONFIG_SYNAPSYS_RAW_STREAM=y
+CONFIG_SYNAPSYS_RAW_ALL_CHANNELS=y
+CONFIG_BT_ENABLED=n
+CONFIG_SYNAPSYS_BLE_ENABLE=n

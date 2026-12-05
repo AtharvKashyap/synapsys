@@ -7,6 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 #include "synapsys/decoder.hpp"
 
 namespace app {
@@ -22,6 +23,9 @@ struct Sample {
   uint16_t pass;    // replay: pass number (0-based); live: 0; host sync: bad line count
   uint32_t tag;     // host feed: stream id given by the host (B <id>); otherwise 0.
                     // Sync markers: CRC-32 of the host lines since the previous sync
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+  int32_t code[8];  // ADS1299 codes of every channel CH1..CHn (raw stream only)
+#endif
 };
 
 // Decoder channel names in config order (raw-stream header).
@@ -30,6 +34,10 @@ inline constexpr const char* kChannelNames[synapsys::kChannels] = {"O1", "Oz", "
 // One raw sample for the optional console stream (CONFIG_SYNAPSYS_RAW_STREAM).
 struct RawSample {
   double v[synapsys::kChannels];  // volts, exactly as pushed to the decoder (before DC removal)
+#if CONFIG_SYNAPSYS_RAW_ALL_CHANNELS
+  int32_t code[8];  // every ADS channel; printed as code * g_raw_lsb_v (same as v[] for the
+                    // decoder channels)
+#endif
   uint32_t seq;          // samples since this stream's start, 0-based
   uint32_t lost_before;  // raw samples lost (queue full) since the previous queued record
   uint8_t lost_stream;   // stream the first of those lost samples belonged to
@@ -81,6 +89,15 @@ enum class EventType : uint8_t {
   kPassSummary,    // replay: one pass over all fixtures finished
   kEval,           // host feed: off-schedule evaluation (E)
   kAck,            // host feed: sync acknowledged (Y)
+  kAdsStats,       // ADS1299 diagnostics: per-channel statistics (see AdsStats)
+};
+
+// Per-channel statistics over one block of ADS1299 samples, microvolts.
+inline constexpr int kAdsMaxChannels = 8;
+struct AdsStats {
+  uint32_t n;            // samples in the block
+  uint8_t powered_mask;  // bit k = ADS channel k+1 measured
+  float mean[kAdsMaxChannels], pp[kAdsMaxChannels], rms[kAdsMaxChannels];  // rms: AC (std)
 };
 
 enum class Check : uint8_t { kNone, kPass, kFail, kNear, kUnexpected };
@@ -109,6 +126,8 @@ struct Event {
   uint32_t t_min_us, t_avg_us, t_max_us, t_n;
   // kStreamSummary / kPassSummary
   uint32_t n_pass, n_fail, n_near, n_missing, n_unexpected;
+  // kAdsStats
+  AdsStats ads;
 };
 
 // Everything the tasks need, created once in app_main (never freed).
@@ -128,6 +147,10 @@ struct Context {
 // Atomic: the source task may delete itself (replay end) while the output task reads it.
 inline std::atomic<TaskHandle_t> g_source_task{nullptr};
 inline TaskHandle_t g_decoder_task = nullptr;
+
+// All-channel raw stream: set once by the acquisition task before its first sample.
+inline std::atomic<int> g_raw_n_channels{0};
+inline double g_raw_lsb_v = 0.0;  // volts per ADS code (written before g_raw_n_channels)
 inline TaskHandle_t g_output_task = nullptr;
 
 // Update a running maximum held in an atomic (single writer is typical, but safe anyway).

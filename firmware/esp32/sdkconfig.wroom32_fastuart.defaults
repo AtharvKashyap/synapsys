@@ -1,0 +1,12 @@
+# Team PCB console at 460800 baud (UART0 on GPIO1 TX / GPIO3 RX -> CH340). Needed whenever
+# the raw-sample stream is on: 250 RAW lines/s are ~12-15 kB/s, more than 115200 baud carries.
+# 460800 (3x the needed rate). With macOS's built-in CH340 driver both 460800 and 921600
+# lost ~0.05-0.2 % of RAW lines (2026-12-05; the ESP32 side drops nothing), so the speed is
+# not the cause. The RAW seq numbers make any loss visible as a gap.
+# Layer after sdkconfig.wroom32.defaults.
+# Tools: pass --baud 460800.
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM_NUM_0=y
+CONFIG_ESP_CONSOLE_UART_TX_GPIO=1
+CONFIG_ESP_CONSOLE_UART_RX_GPIO=3
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=460800

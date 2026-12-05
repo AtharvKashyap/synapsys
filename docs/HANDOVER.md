@@ -1,6 +1,8 @@
 # SynapSys handover: team PCB bring-up and the road to completion
 
 Written 2026-12-05 for the group taking over. Read this first; it links to everything else.
+Rules, hardware facts and gotchas collected along the way: [PROJECT_NOTES.md](PROJECT_NOTES.md).
+PCB design files: [hardware/pcb/](../hardware/pcb/README.md).
 
 ## 1. Where the project stands
 

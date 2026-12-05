@@ -48,10 +48,17 @@ def _trial_fields(args, cfg) -> dict:
     }
 
 
+def _device_channels(stream, cfg) -> list[str]:
+    """Channel names of the device stream (all of them are saved; the decoder later selects
+    cfg.channels by name). Falls back to cfg.channels for a stream without raw_info."""
+    return list(stream.info.get("channels") or cfg.channels)
+
+
 def _check_channels(stream, cfg) -> None:
-    ch = stream.info.get("channels")
-    if ch is not None and tuple(ch) != tuple(cfg.channels):
-        raise SystemExit(f"device channels {ch} != config channels {list(cfg.channels)}")
+    ch = _device_channels(stream, cfg)
+    missing = [c for c in cfg.channels if c not in ch]
+    if missing:
+        raise SystemExit(f"device channels {ch} lack config channels {missing}")
     fs = stream.info.get("fs")
     if fs is not None and float(fs) != float(cfg.sample_rate_hz):
         raise SystemExit(f"device fs {fs} != config fs {cfg.sample_rate_hz}")
@@ -69,7 +76,9 @@ def from_log(args, cfg) -> int:
         name = f"{i:03d}_{st.info.get('stream', 'nostream')}"
         try:
             trial = st.to_trial(
-                fs=cfg.sample_rate_hz, channels=cfg.channels, **_trial_fields(args, cfg)
+                fs=cfg.sample_rate_hz,
+                channels=_device_channels(st, cfg),
+                **_trial_fields(args, cfg),
             )
         except ValueError as exc:
             print(f"skip {name}: {exc}")
@@ -132,7 +141,7 @@ def live(args, cfg) -> int:
         raise SystemExit(f"expected one device stream, got {len(streams)}; re-record")
     st = streams[0]
     _check_channels(st, cfg)
-    trial = st.to_trial(fs=cfg.sample_rate_hz, channels=cfg.channels, **fields)
+    trial = st.to_trial(fs=cfg.sample_rate_hz, channels=_device_channels(st, cfg), **fields)
     save_csv_trial(trial, out, units="uV")
     out.with_suffix(".serial.log").write_text("\n".join(lines) + "\n")
     print(

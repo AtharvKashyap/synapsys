@@ -49,7 +49,10 @@ def verify(
         if not st.info or not st.seq or st.seq[0] != 0:
             report["skipped_streams"] += 1
             continue
-        trial = st.to_trial(fs=cfg.sample_rate_hz, channels=cfg.channels, allow_gaps=False)
+        # Keep every streamed channel (all-channel raw stream: CH1..CH8); decode_stream
+        # selects cfg.channels by name, i.e. exactly the samples the device decoded.
+        names = list(st.info.get("channels") or cfg.channels)
+        trial = st.to_trial(fs=cfg.sample_rate_hz, channels=names, allow_gaps=False)
         ss = decode_stream(trial, cfg, hop_samples=hop)
         py = {int(t): i for i, t in enumerate(ss.window_end)}
         decisions = ss.decisions(confidence_threshold, margin_threshold)

@@ -179,3 +179,75 @@ def test_record_from_log(tmp_path):
     t = load_csv_trial(csv)
     assert t.true_label == "REST" and t.metadata["split"] == "calibration"
     assert t.channel_names == CFG.channels
+
+
+def _eight_channel(lines):
+    """Re-write simulated device output as the all-channel raw stream: 8 named columns with
+    the decoder channels interleaved among 4 extra electrodes (selection must be by name)."""
+    order = ["PO3", "O1", "Oz", "PO4", "O2", "POz", "PO7", "PO8"]
+    rng = np.random.default_rng(7)
+    out = []
+    for ln in lines:
+        if ln.startswith("SSVEP ") and '"raw_info"' in ln:
+            info = json.loads(ln[6:])
+            info["channels"] = order
+            out.append("SSVEP " + json.dumps(info))
+        elif ln.startswith("RAW "):
+            parts = ln.split()
+            vals = dict(zip(CFG.channels, parts[2:], strict=True))
+            extra = iter(f"{v:.3f}" for v in rng.normal(0, 20, 4))
+            row = [vals[c] if c in vals else next(extra) for c in order]
+            out.append(f"RAW {parts[1]} " + " ".join(row))
+        else:
+            out.append(ln)
+    return out
+
+
+def test_all_channel_stream_verify_and_record(tmp_path):
+    """8-channel raw stream (team PCB ads_* builds): verify still matches the device's
+    decisions, and recordings keep all 8 channels while the decoder selects its 4 by name."""
+    trial, lines = _device_lines("syn_noise_only")
+    lines8 = _eight_channel(lines)
+    rep = _script("verify_device_log").verify(lines8, CFG)
+    assert rep["failed"] == 0 and rep["points"] > 0
+
+    log = tmp_path / "serial8.log"
+    log.write_text("\n".join(lines8))
+    rc = _script("record_serial").main(
+        [
+            "--from-log",
+            str(log),
+            "--out-dir",
+            str(tmp_path / "out"),
+            "--label",
+            "REST",
+            "--split",
+            "pilot",
+        ]
+    )
+    assert rc == 0
+    (csv,) = (tmp_path / "out").glob("*.csv")
+    t = load_csv_trial(csv)
+    assert t.channel_names == ("PO3", "O1", "Oz", "PO4", "O2", "POz", "PO7", "PO8")
+    sel = t.select_channels(CFG.channels)
+    assert np.max(np.abs(sel.eeg - trial.eeg)) <= 0.5e-9 + 1e-15
+
+
+def test_record_rejects_stream_without_decoder_channels(tmp_path):
+    _, lines = _device_lines("syn_noise_only")
+    bad = [ln.replace('"O1"', '"Fp1"') if '"raw_info"' in ln else ln for ln in lines]
+    log = tmp_path / "bad.log"
+    log.write_text("\n".join(bad))
+    with pytest.raises(SystemExit, match="lack config channels"):
+        _script("record_serial").main(
+            [
+                "--from-log",
+                str(log),
+                "--out-dir",
+                str(tmp_path / "o"),
+                "--label",
+                "REST",
+                "--split",
+                "pilot",
+            ]
+        )

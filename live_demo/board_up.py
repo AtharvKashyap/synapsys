@@ -1,9 +1,10 @@
 """One command from "board plugged in" to "demo ready", with PASS/FAIL at every step.
 
     cd live_demo
-    ../.venv/bin/python board_up.py              # waits for the board, flashes, tests everything
+    ../.venv/bin/python board_up.py              # team PCB (ESP32-WROOM-32): waits, flashes, tests
+    ../.venv/bin/python board_up.py --board s3   # the YD-ESP32-S3 dev board instead
     ../.venv/bin/python board_up.py --check      # only the laptop-side checks (no board needed)
-    ../.venv/bin/python board_up.py --port /dev/cu.usbmodemXXXX --no-flash
+    ../.venv/bin/python board_up.py --port /dev/cu.usbserial-XXXX --no-flash
 
 Steps:
   1. laptop checks: Python packages, cached demo trials, ESP-IDF, demo firmware built
@@ -31,6 +32,8 @@ sys.path.insert(0, str(DEMO))
 PY = str(DEMO.parent / ".venv" / "bin" / "python")
 IDF_EXPORT = Path.home() / "esp" / "esp-idf" / "export.sh"
 LOG = DEMO / "build" / f"board_up_{time.strftime('%Y%m%d-%H%M%S')}.log"
+# Board -> (BOARD value for firmware/build_flash.sh, its build folder).
+BOARDS = {"wroom32": ("wroom32", "esp32_wroom32"), "s3": ("", "esp32")}
 PORT_PATTERNS = (
     "/dev/cu.usbmodem*",
     "/dev/cu.wchusbserial*",
@@ -61,7 +64,7 @@ def ports() -> set[str]:
     return {p for pat in PORT_PATTERNS for p in glob.glob(pat)}
 
 
-def laptop_checks() -> None:
+def laptop_checks(board: str) -> None:
     log("1. Laptop checks")
     for mod, pip in (("pygame", "pygame"), ("serial", "pyserial"), ("bleak", "bleak")):
         try:
@@ -79,9 +82,9 @@ def laptop_checks() -> None:
     if not IDF_EXPORT.exists():
         fail("ESP-IDF", f"{IDF_EXPORT} not found", "install ESP-IDF v5.3.2 at ~/esp/esp-idf")
     ok("ESP-IDF", str(IDF_EXPORT.parent))
-    binary = DEMO / "build" / "esp32" / "synapsys_bci.bin"
+    binary = DEMO / "build" / BOARDS[board][1] / "synapsys_bci.bin"
     if binary.exists():
-        ok("demo firmware built", f"{binary.stat().st_size // 1024} KB")
+        ok("demo firmware built", f"{board}, {binary.stat().st_size // 1024} KB")
     else:
         log("  ....  demo firmware not built yet; step 3 builds it (~3 min)")
 
@@ -120,11 +123,11 @@ def find_port(arg: str | None, wait_s: float) -> str:
     fail("port", "no serial port appeared", "use a data cable on the COM connector")
 
 
-def flash(port: str) -> None:
-    log("3. Flash demo firmware")
+def flash(port: str, board: str) -> None:
+    log(f"3. Flash demo firmware ({board})")
     script = DEMO / "firmware" / "build_flash.sh"
     for baud in ("921600", "460800"):
-        env = dict(os.environ, FLASH_BAUD=baud)
+        env = dict(os.environ, FLASH_BAUD=baud, BOARD=BOARDS[board][0])
         with LOG.open("a") as f:
             r = subprocess.run([str(script), port], stdout=f, stderr=subprocess.STDOUT, env=env)
         if r.returncode == 0:
@@ -135,7 +138,8 @@ def flash(port: str) -> None:
     fail(
         "flash",
         "esptool could not write the board (see log)",
-        "hold BOOT, tap RST, release BOOT, then run again; or try another cable",
+        "right --board? hold GPIO0/BOOT low while powering up, then run again; "
+        "or try another cable",
     )
 
 
@@ -218,19 +222,25 @@ def ble(port: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port")
+    ap.add_argument(
+        "--board",
+        choices=sorted(BOARDS),
+        default="wroom32",
+        help="wroom32 = team PCB (default), s3 = YD-ESP32-S3 dev board",
+    )
     ap.add_argument("--no-flash", action="store_true")
     ap.add_argument("--check", action="store_true", help="laptop-side checks only")
     ap.add_argument("--skip-ble", action="store_true")
     ap.add_argument("--wait", type=float, default=180.0, help="seconds to wait for the board")
     args = ap.parse_args()
     log(f"SynapSys demo bring-up {time.strftime('%Y-%m-%d %H:%M:%S')}")
-    laptop_checks()
+    laptop_checks(args.board)
     if args.check:
         log("\nLaptop side ready. Plug in the board and run without --check.")
         return 0
     port = find_port(args.port, args.wait)
     if not args.no_flash:
-        flash(port)
+        flash(port, args.board)
     talk(port)
     if not args.skip_ble:
         ble(port)

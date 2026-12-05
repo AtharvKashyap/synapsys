@@ -18,6 +18,14 @@ if [[ -n "${NO_BT:-}" ]]; then
   DEFAULTS="$DEFAULTS;$DEMO/firmware/sdkconfig.nobt.defaults"
   OVERLAYS+=("$DEMO/firmware/sdkconfig.nobt.defaults")
 fi
+# Team PCB (ESP32-WROOM-32 + CH340, port /dev/cu.usbserial-*): BOARD=wroom32 build_flash.sh PORT
+TARGET_ARGS=()
+if [[ "${BOARD:-}" == "wroom32" ]]; then
+  OUT="${OUT}_wroom32"
+  DEFAULTS="$DEFAULTS;sdkconfig.wroom32.defaults;$DEMO/firmware/sdkconfig.wroom32.defaults"
+  OVERLAYS+=("$SRC/sdkconfig.wroom32.defaults" "$DEMO/firmware/sdkconfig.wroom32.defaults")
+  TARGET_ARGS=(-D IDF_TARGET=esp32)
+fi
 # shellcheck disable=SC1091
 . "${IDF_PATH:-$HOME/esp/esp-idf}/export.sh" >/dev/null
 mkdir -p "$OUT"
@@ -27,7 +35,7 @@ HASH="$(cat "${OVERLAYS[@]}" | shasum | cut -c1-8)"
 SDKCFG="$OUT/sdkconfig.$HASH"
 cd "$SRC"
 ARGS=(-B "$OUT" -D SDKCONFIG="$SDKCFG"
-      -D SDKCONFIG_DEFAULTS="$DEFAULTS")
+      -D SDKCONFIG_DEFAULTS="$DEFAULTS" ${TARGET_ARGS[@]+"${TARGET_ARGS[@]}"})
 idf.py "${ARGS[@]}" build
 if [[ $# -ge 1 ]]; then
   idf.py "${ARGS[@]}" -p "$1" -b "${FLASH_BAUD:-921600}" flash

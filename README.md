@@ -3,11 +3,11 @@
 **SynapSys is a brain–computer interface that lets a person answer YES, NO or HELP just by
 looking.** Three targets on a screen flicker at different rates. Looking at one makes the
 visual cortex fire at that same rate: a *steady-state visually evoked potential* (SSVEP).
-Four EEG electrodes at the back of the head pick this up. A small ESP32-S3 board works out
-which rate it is and sends the answer over Bluetooth to a phone, which shows and speaks it.
+Four EEG electrodes at the back of the head pick this up. Our own circuit board (an ESP32
+microcontroller next to the ADS1299 EEG chip) works out which rate it is and sends the answer over Bluetooth to a phone, which shows and speaks it.
 
 ```
-  screen                    head                      ESP32-S3 board                    phone
+  screen                    head                      our PCB (ESP32)                   phone
 ┌──────────────┐     ┌──────────────────┐     ┌────────────────────────────┐     ┌─────────────┐
 │ YES   8.57 Hz│ ──► │ 4 EEG electrodes │ ──► │ filter → CCA → decide      │ ──► │ shows and   │
 │ NO   12 Hz   │ eye │ (O1, Oz, O2, POz)│ ADS │ every 0.5 s, ~4.5 ms each  │ BLE │ speaks YES  │
@@ -18,7 +18,7 @@ which rate it is and sends the answer over Bluetooth to a phone, which shows and
 ```
 
 This repository holds all of the software: the flickering interface, the signal-processing
-decoder (in Python and C++), the ESP32-S3 firmware, and a live end-to-end demo with an
+decoder (in Python and C++), the ESP32 firmware, and a live end-to-end demo with an
 iPhone app.
 
 > SynapSys is a student senior-design prototype. It is not a medical device.
@@ -34,7 +34,7 @@ iPhone app.
    - [A. Run the tests](#a-run-the-tests)
    - [B. Decode real brain data (Wang 2017 dataset)](#b-decode-real-brain-data-wang-2017-dataset)
    - [C. The flickering interface](#c-the-flickering-interface)
-   - [D. The live demo (laptop → ESP32-S3 → iPhone)](#d-the-live-demo-laptop--esp32-s3--iphone)
+   - [D. The live demo (laptop → ESP32 → iPhone)](#d-the-live-demo-laptop--esp32--iphone)
    - [E. The firmware without a board](#e-the-firmware-without-a-board)
 5. [Folder structure](#folder-structure)
 6. [Results so far](#results-so-far)
@@ -49,7 +49,7 @@ iPhone app.
 | **Flickering interface** | `stimulus/` | Python (PsychoPy) | Draws the YES / NO / HELP targets, each flickering at its own exact rate on a 60 Hz screen. |
 | **Reference decoder** | `src/synapsys_decoder/` | Python | The algorithm, written clearly and tested. It is the "source of truth" that everything else must match. |
 | **On-chip decoder** | `firmware/decoder/` | C++17 | The same algorithm rewritten to run on a microcontroller. Tested to give the same answers as Python. |
-| **Board firmware** | `firmware/esp32/` | C/C++ (ESP-IDF) | Runs on the ESP32-S3: reads the EEG chip (ADS1299), runs the decoder, sends commands over Bluetooth. |
+| **Board firmware** | `firmware/esp32/` | C/C++ (ESP-IDF) | Runs on the ESP32: reads the EEG chip (ADS1299), runs the decoder, sends commands over Bluetooth. Builds for our PCB (ESP32-WROOM-32) and for the ESP32-S3 dev board. |
 | **Live demo** | `live_demo/` | Python, Swift | Plays recorded EEG from the laptop into the real board in real time; the board's answer appears on an iPhone app. |
 | **Scripts** | `scripts/` | Python | Download data, run validations, record and calibrate, compare chip vs Python. |
 
@@ -101,7 +101,7 @@ own sections:
 | Part | Extra requirement |
 |---|---|
 | C. Flickering interface | its own venv with PsychoPy (see C) |
-| D. Live demo | `pip install pygame pyserial bleak`, an ESP32-S3 board, ESP-IDF v5.3.2, Xcode + an iPhone (iOS 17+) |
+| D. Live demo | `pip install pygame pyserial bleak`, our PCB (or an ESP32-S3 dev board), ESP-IDF v5.3.2, Xcode + an iPhone (iOS 17+) |
 | E. Firmware without a board | CMake + Ninja (C++ tests); ESP-IDF v5.3.2 with QEMU (emulator) |
 
 > **macOS, project inside iCloud Desktop/Documents?** iCloud hides files inside dot-folders,
@@ -166,15 +166,15 @@ renderer measures the real refresh rate at start-up and warns if it is not 60 Hz
 
 > ⚠️ Flickering lights can affect people with photosensitive epilepsy.
 
-### D. The live demo (laptop → ESP32-S3 → iPhone)
+### D. The live demo (laptop → ESP32 → iPhone)
 
 ![Stage app: the board decoded YES](live_demo/docs/screenshots/stage_yes.png)
 
 ![iPhone app: ready, YES, NO, HELP](live_demo/docs/screenshots/phone_ui_sheet.png)
 
 The laptop plays a real EEG recording (Wang dataset) of someone looking at a tile into the
-ESP32-S3 over USB, in real time (250 samples/s). The **board** filters and decodes it and
-sends the command to an iPhone app, which turns green / red / orange and speaks the word.
+board over USB, in real time (250 samples/s). The **board** (our PCB, ESP32-WROOM-32) filters
+and decodes it and sends the command over its own Bluetooth to an iPhone app, which turns green / red / orange and speaks the word.
 Two of the five tiles are "wrong" frequencies, and for those the phone correctly stays quiet.
 
 **Try it without any hardware** (the decoding then runs in Python on the laptop, and the window
@@ -188,17 +188,19 @@ cd live_demo
 ../.venv/bin/python -m feeder.app --fake                 # Space = next scenario, Esc = quit
 ```
 
-**With the board and the iPhone:**
+**With our PCB and the iPhone** (plug in its USB-C; it shows up as `/dev/cu.usbserial-…`):
 
 ```bash
 cd live_demo
-firmware/build_flash.sh /dev/cu.usbmodemXXXX              # build + flash the demo firmware
-../.venv/bin/python -m feeder.app --port /dev/cu.usbmodemXXXX
+BOARD=wroom32 firmware/build_flash.sh /dev/cu.usbserial-XXXX   # build + flash the demo firmware
+../.venv/bin/python -m feeder.app --port /dev/cu.usbserial-XXXX
 ```
 
 Then open the SynapSys app on the iPhone (install it once from `live_demo/ios/` with Xcode).
-`board_up.py` does the flashing plus all the checks in one command. If your board resets
-when its Bluetooth radio starts, use the Bluetooth-off build and let the laptop relay to the phone:
+`board_up.py` does the flashing plus all the checks in one command.
+
+Backup: the older ESP32-S3 dev board resets when its Bluetooth radio starts, so it uses a
+Bluetooth-off build and the laptop relays to the phone:
 
 ```bash
 NO_BT=1 firmware/build_flash.sh /dev/cu.usbmodemXXXX
@@ -207,7 +209,7 @@ relay/build_relay.sh
 ```
 
 **Prove the board really decodes:** `../.venv/bin/python analysis/prove_on_board.py --port
-/dev/cu.usbmodemXXXX`. It compares every on-chip score with Python, including on signals
+/dev/cu.usbserial-XXXX`. It compares every on-chip score with Python, including on signals
 made up on the spot. Last result: 72/72 decisions matched, largest score difference 0.00002.
 
 Everything else (iPhone install, show checklist, troubleshooting) is in
@@ -224,7 +226,9 @@ cmake --build firmware/decoder/build && ctest --test-dir firmware/decoder/build
 firmware/tools/run_qemu.sh                                 # exit code 0 = PASS
 ```
 
-With a board: `. ~/esp/esp-idf/export.sh && cd firmware/esp32 && idf.py build flash monitor`.
+With a board: `. ~/esp/esp-idf/export.sh && cd firmware/esp32 && idf.py build flash monitor`
+(ESP32-S3 dev board). For our PCB add `-D IDF_TARGET=esp32` and the settings file
+`sdkconfig.wroom32.defaults` (see the top of that file).
 The step-by-step hardware guide is [firmware/BRINGUP.md](firmware/BRINGUP.md).
 
 <details>
@@ -321,11 +325,13 @@ synapsys/
 | Synthetic EEG, noise down to −20 dB SNR | 95.8 %–100 % correct (chance 33 %) |
 | Real EEG, Wang 2017, subjects 1–3 (54 trials) | **96.3 %** |
 | C++ decoder vs Python, all fixtures | same decisions; score difference ≤ 0.00009 |
-| Real ESP32-S3, same 54 Wang trials decoded on the chip | **96.3 %, 54/54 same answer as Python, 4.5 ms per decision** |
-| Live demo on the board: 5 scenarios + made-up signals | 72/72 decisions match Python; answer ~3 s after the flicker starts |
+| ESP32-S3 dev board, same 54 Wang trials decoded on the chip | **96.3 %, 54/54 same answer as Python, 4.5 ms per decision** |
+| Live demo on the ESP32-S3 dev board: 5 scenarios + made-up signals | 72/72 decisions match Python; answer ~3 s after the flicker starts |
+| Our PCB (ESP32-WROOM-32): built-in self-test | 48/48 on 5 runs in a row, 4.0 ms per decision |
+| Live demo on our PCB, Bluetooth straight to the iPhone | all 5 scenarios correct, ~7 ms per decision |
 
-**What is not proven yet:** nobody has worn SynapSys's own electrodes yet (the ADS1299 board
-is still to be wired), so the project's target of **≥ 85 % accuracy within ≤ 5 s** is
+**What is not proven yet:** nobody has worn SynapSys's own electrodes yet (the ADS1299 on our
+PCB is not tested yet), so the project's target of **≥ 85 % accuracy within ≤ 5 s** is
 untested on our own hardware. Details: [docs/validation.md](docs/validation.md).
 
 ---

@@ -1,4 +1,4 @@
-"""Stage app: flickering targets on the laptop, recorded EEG streamed to the ESP32-S3.
+"""Stage app: flickering targets on the laptop, recorded EEG streamed to the ESP32.
 
     cd live_demo
     ../.venv/bin/python -m feeder.app --port /dev/cu.usbmodemXXXX   # the board's COM port
@@ -68,7 +68,7 @@ class Board:
         self.runner: Runner | None = None
         self.status = "connecting…"
         self.ok = False
-        self.device = "fake board" if fake else "ESP32-S3"  # what decodes, for every label
+        self.device = "fake board" if fake else "ESP32"  # what decodes, for every label
         self.on_event = None  # given to every Runner (the phone relay)
         self._thread: threading.Thread | None = None
 
@@ -116,7 +116,7 @@ class Board:
             runner = Runner(link)
             runner.on_event = self.on_event
             self.link, self.runner, self.ok = link, runner, True
-            self.status = f"{'FAKE BOARD' if self.fake else 'ESP32-S3'} on {Path(port).name}"
+            self.status = f"{'FAKE BOARD' if self.fake else 'ESP32'} on {Path(port).name}"
             return
         self.status = "board not answering: use the COM port, then press R"
         print("connect failed:", "; ".join(errors), file=sys.stderr)

@@ -1,0 +1,21 @@
+# Team PCB: ESP32-WROOM-32 (classic ESP32, NOT S3) + CH340 USB-UART bridge on UART0.
+# Layer it LAST, after the mode overlay(s), and add `-D IDF_TARGET=esp32`, e.g. replay self-test:
+#   idf.py -B build_wroom32 -D IDF_TARGET=esp32 -D SDKCONFIG=build_wroom32/sdkconfig \
+#     -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.uart.defaults;sdkconfig.wroom32.defaults" build
+# Host feed (scripts/esp32_benchmark.py): insert sdkconfig.host.defaults before uart.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# Console: UART0 = GPIO1 TX / GPIO3 RX, wired to the CH340 (no native USB on this chip).
+# Set by the mode overlay: sdkconfig.uart.defaults (115200) or the live demo's 921600 overlay.
+
+# ADS1299 pins: PLACEHOLDERS (VSPI) until checked against the PCB schematic.
+# GPIO 6-11 are the module's internal flash; GPIO 0/2/5/12/15 are strapping pins.
+CONFIG_SYNAPSYS_PIN_SCLK=18
+CONFIG_SYNAPSYS_PIN_MOSI=23
+CONFIG_SYNAPSYS_PIN_MISO=19
+CONFIG_SYNAPSYS_PIN_CS=5
+CONFIG_SYNAPSYS_PIN_DRDY=4
+CONFIG_SYNAPSYS_PIN_START=-1
+CONFIG_SYNAPSYS_PIN_RESET=-1
+CONFIG_SYNAPSYS_PIN_PWDN=-1

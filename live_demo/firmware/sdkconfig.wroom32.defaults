@@ -1,0 +1,10 @@
+# Live demo on the team PCB (ESP32-WROOM-32, classic ESP32). Layered LAST by
+# `BOARD=wroom32 live_demo/firmware/build_flash.sh PORT` (after firmware/esp32/sdkconfig.wroom32.defaults).
+# Console/host feed: UART0 on the classic-ESP32 pins wired to the CH340 (TX 1 / RX 3), 921600 baud.
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM_NUM_0=y
+CONFIG_ESP_CONSOLE_UART_TX_GPIO=1
+CONFIG_ESP_CONSOLE_UART_RX_GPIO=3
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+# BLE TX power 0 dBm (classic-ESP32 name of the S3 BT_CTRL_DFT_TX_POWER_LEVEL_N0 in the demo overlay).
+CONFIG_BTDM_BLE_DEFAULT_SC_PWR_LVL_N0=y

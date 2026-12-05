@@ -1,6 +1,14 @@
-# SynapSys BCI firmware (ESP32-S3, ESP-IDF v5.3)
+# SynapSys BCI firmware (ESP32, ESP-IDF v5.3)
 
-The ESP32-S3 runs the whole BCI by itself:
+Two boards are supported:
+- **Our PCB: ESP32-WROOM-32** (classic ESP32) + ADS1299, USB-C through a CH340 USB-serial chip
+  (`/dev/cu.usbserial-…`). Build it with `-D IDF_TARGET=esp32` and the settings file
+  `sdkconfig.wroom32.defaults`, layered last (see "Our PCB" below). Its ADS1299 pins are still
+  placeholders until checked against the schematic.
+- **ESP32-S3 dev board** (DevKitC-1 / YD-ESP32-S3): the default build described in the rest
+  of this file.
+
+The ESP32 runs the whole BCI by itself:
 
 ```
 ADS1299 (DRDY ISR, core 1) ─┐                                  ┌─► USB console: "SSVEP {json}" lines
@@ -28,6 +36,22 @@ idf.py build
 idf.py -p /dev/cu.usbmodem* flash monitor # native USB port ("USB" on DevKitC-1)
 idf.py size                               # flash / RAM usage
 ```
+
+### Our PCB (ESP32-WROOM-32)
+
+```bash
+. ~/esp/esp-idf/export.sh
+cd firmware/esp32
+# fixture-replay self-test, console on the CH340 at 115200
+idf.py -B build_wroom32 -D IDF_TARGET=esp32 -D SDKCONFIG=build_wroom32/sdkconfig.replay \
+  -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.uart.defaults;sdkconfig.wroom32.defaults" \
+  -p /dev/cu.usbserial-XXXX build flash
+python ../tools/board_check.py --port /dev/cu.usbserial-XXXX --stage replay
+```
+For host feed (`scripts/esp32_benchmark.py`), add `sdkconfig.host.defaults` before
+`sdkconfig.uart.defaults` and use another `SDKCONFIG` file name. The live demo has its own
+one-liner: `BOARD=wroom32 live_demo/firmware/build_flash.sh PORT`. Verified 2026-12-05:
+replay 48/48 on 5 passes, 4.0 ms per decision at 240 MHz, no brownout with Bluetooth on.
 
 The console is the **USB-Serial/JTAG** port, so the board's native "USB" connector does
 flashing and monitoring on one cable. To use the "UART" connector instead, set

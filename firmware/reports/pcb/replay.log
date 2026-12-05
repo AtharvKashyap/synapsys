@@ -1,0 +1,358 @@
+I (361) esp_image: segment 4: paddr=000c60ec vaddr=400838c0 size=13234h ( 78388) load
+I (404) boot: Loaded app from partition at offset 0x10000
+I (404) boot: Disabling RNG early entropy source...
+I (416) cpu_start: Multicore app
+I (424) cpu_start: Pro cpu start user code
+I (424) cpu_start: cpu freq: 240000000 Hz
+I (424) app_init: Application information:
+I (427) app_init: Project name:     synapsys_bci
+I (433) app_init: App version:      0.1.0
+I (437) app_init: Compile time:     Dec  5 2026 15:02:05
+I (443) app_init: ELF file SHA256:  314081e7c...
+I (449) app_init: ESP-IDF:          v5.3.2
+I (453) efuse_init: Min chip rev:     v0.0
+I (458) efuse_init: Max chip rev:     v3.99 
+I (463) efuse_init: Chip rev:         v1.1
+I (468) heap_init: Initializing. RAM available for dynamic allocation:
+I (475) heap_init: At 3FFAFF10 len 000000F0 (0 KiB): DRAM
+I (481) heap_init: At 3FFB6388 len 00001C78 (7 KiB): DRAM
+I (487) heap_init: At 3FFB9A20 len 00004108 (16 KiB): DRAM
+I (493) heap_init: At 3FFD1EB8 len 0000E148 (56 KiB): DRAM
+I (500) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (506) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (512) heap_init: At 40096AF4 len 0000950C (37 KiB): IRAM
+I (520) spi_flash: detected chip: generic
+I (523) spi_flash: flash io: dio
+I (528) coexist: coex firmware version: cbb41d7
+I (533) main_task: Started on CPU0
+I (536) main_task: Calling app_main()
+I (540) app: SynapSys BCI 0.1.0 (synapsys_bci), built Dec  5 2026 15:02:05, ESP-IDF v5.3.2
+I (549) app: chip: 2 cores, rev 1.1
+I (554) app: decoder config: synapsys_v1
+I (558) app: decoder: fs 250.0 Hz, window 625, hop 125, 5 SOS sections, rank_tol 1e-05
+I (567) app:   target 0: YES   8.5714 Hz
+I (571) app:   target 1: NO    12.0000 Hz
+I (576) app:   target 2: HELP  15.0000 Hz
+I (581) app: gating: none (thresholds uncalibrated) -> every window yields a label
+I (589) app: re-arm: confirm K=2, refractory R=625 samples, release N=2
+I (596) app: input source: replay
+I (600) app: sample queue 1024 x 48 B (4.1 s), event queue 32 x 284 B
+I (617) BTDM_INIT: BT controller compile version [faadb75]
+I (619) BTDM_INIT: Bluetooth MAC: 44:1d:64:77:6e:b2
+I (621) phy_init: phy_version 4840,02e0d70,Sep  2 2024,19:39:07
+I (902) ble: advertising as "SynapSys"
+I (1111) decoder: Decoder constructed in 259254 us; sizeof(Decoder) = 50968 B, sizeof(Rearm) = 32 B
+I (1111) replay: fixture 0: syn_yes_snr-15     1500 samples, 8 decision points, intended YES
+I (1119) replay: fixture 1: syn_no_snr-20      1500 samples, 8 decision points, intended NO
+I (1128) replay: fixture 2: syn_help_snr-20    1500 samples, 8 decision points, intended HELP
+I (1137) replay: fixture 3: syn_noise_only     1500 samples, 8 decision points, intended none
+I (1146) replay: fixture 4: syn_dead_channel   1500 samples, 8 decision points, intended NO
+I (1155) replay: fixture 5: syn_flat           1500 samples, 8 decision points, intended none
+I (1165) app: running; heap free 71892 B (internal 109220 B). Console lines prefixed "SSVEP "
+I (1165) replay: pass 0: 6 fixtures, real time (250 Hz)
+I (1174) main_task: Returned from app_main()
+SSVEP {"t":625,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.490285,0.140701,0.156535],"winner":"YES","margin":0.333750,"decision":"YES","state":"CANDIDATE","ms":4.529}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":625,"max_score_err":2.83e-06,"margin_err":1.86e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":750,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.446941,0.110999,0.123339],"winner":"YES","margin":0.323602,"decision":"YES","state":"REFRACTORY","ms":4.996}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":750,"max_score_err":1.85e-06,"margin_err":5.09e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"command","label":"YES","t":750,"stream":"syn_yes_snr-15"}
+SSVEP {"t":875,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.454166,0.120667,0.182523],"winner":"YES","margin":0.271643,"decision":"YES","state":"REFRACTORY","ms":4.464}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":875,"max_score_err":2.21e-06,"margin_err":7.24e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1000,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.429991,0.180802,0.220188],"winner":"YES","margin":0.209803,"decision":"YES","state":"REFRACTORY","ms":4.467}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":1000,"max_score_err":2.3e-06,"margin_err":2.23e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1125,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.419126,0.225765,0.299479],"winner":"YES","margin":0.119647,"decision":"YES","state":"REFRACTORY","ms":4.992}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":1125,"max_score_err":2.78e-06,"margin_err":2.17e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"health","uptime_s":5.4,"source":"replay","source_state":"running","fs":234.28,"produced":1181,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":5,"degenerate":0,"commands":1,"events_dropped":0,"dec_ms":{"min":4.464,"avg":4.689,"max":4.996},"filter_us":7.24,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10100,"output":2744},"ble":"advertising"}
+SSVEP {"t":1250,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.426023,0.207083,0.282439],"winner":"YES","margin":0.143584,"decision":"YES","state":"REFRACTORY","ms":4.521}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":1250,"max_score_err":1.37e-06,"margin_err":5.02e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1375,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.466294,0.204178,0.242842],"winner":"YES","margin":0.223452,"decision":"YES","state":"REFRACTORY","ms":4.464}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":1375,"max_score_err":7.33e-07,"margin_err":4.69e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1500,"stream":"syn_yes_snr-15","pass":0,"status":"OK","scores":[0.474525,0.246995,0.233832],"winner":"YES","margin":0.227530,"decision":"YES","state":"REFRACTORY","ms":4.457}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":0,"t":1500,"max_score_err":1.03e-06,"margin_err":8.09e-08,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"replay_stream","stream":"syn_yes_snr-15","pass":0,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"t":625,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.231904,0.333860,0.154165],"winner":"NO","margin":0.101956,"decision":"NO","state":"CANDIDATE","ms":4.495}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":625,"max_score_err":7.68e-07,"margin_err":8.7e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.253594,0.322776,0.143053],"winner":"NO","margin":0.069181,"decision":"NO","state":"REFRACTORY","ms":4.684}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":750,"max_score_err":2.1e-06,"margin_err":3.5e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_no_snr-20"}
+SSVEP {"t":875,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.209065,0.335378,0.239452],"winner":"NO","margin":0.095926,"decision":"NO","state":"REFRACTORY","ms":4.470}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":875,"max_score_err":1.1e-06,"margin_err":3.09e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"health","uptime_s":10.5,"source":"replay","source_state":"running","fs":250.10,"produced":2456,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":11,"degenerate":0,"commands":2,"events_dropped":0,"dec_ms":{"min":4.457,"avg":4.594,"max":4.996},"filter_us":7.34,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10100,"output":2744},"ble":"advertising"}
+SSVEP {"t":1000,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.174144,0.277978,0.214125],"winner":"NO","margin":0.063853,"decision":"NO","state":"REFRACTORY","ms":4.494}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":1000,"max_score_err":6.54e-07,"margin_err":3.51e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1125,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.176492,0.303922,0.215510],"winner":"NO","margin":0.088412,"decision":"NO","state":"REFRACTORY","ms":4.464}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":1125,"max_score_err":1.28e-06,"margin_err":2.25e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1250,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.174377,0.293273,0.231413],"winner":"NO","margin":0.061861,"decision":"NO","state":"REFRACTORY","ms":4.880}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":1250,"max_score_err":2.15e-06,"margin_err":2.63e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1375,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.156282,0.278708,0.223623],"winner":"NO","margin":0.055084,"decision":"NO","state":"REFRACTORY","ms":4.466}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":1375,"max_score_err":1.33e-06,"margin_err":1.24e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1500,"stream":"syn_no_snr-20","pass":0,"status":"OK","scores":[0.143459,0.326693,0.160327],"winner":"NO","margin":0.166366,"decision":"NO","state":"REFRACTORY","ms":4.478}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":0,"t":1500,"max_score_err":2.6e-06,"margin_err":5.91e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"replay_stream","stream":"syn_no_snr-20","pass":0,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"t":625,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.265338,0.209132,0.337762],"winner":"HELP","margin":0.072424,"decision":"HELP","state":"CANDIDATE","ms":5.282}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":625,"max_score_err":2.78e-06,"margin_err":2.64e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"health","uptime_s":15.5,"source":"replay","source_state":"running","fs":249.90,"produced":3706,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":17,"degenerate":0,"commands":2,"events_dropped":0,"dec_ms":{"min":4.457,"avg":4.623,"max":5.282},"filter_us":7.31,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10100,"output":2744},"ble":"advertising"}
+SSVEP {"t":750,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.257528,0.195707,0.333343],"winner":"HELP","margin":0.075814,"decision":"HELP","state":"REFRACTORY","ms":4.516}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":750,"max_score_err":8.96e-07,"margin_err":1.27e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"command","label":"HELP","t":750,"stream":"syn_help_snr-20"}
+SSVEP {"t":875,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.190239,0.182679,0.321689],"winner":"HELP","margin":0.131450,"decision":"HELP","state":"REFRACTORY","ms":4.480}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":875,"max_score_err":1.73e-06,"margin_err":8.86e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1000,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.192302,0.177329,0.349987],"winner":"HELP","margin":0.157685,"decision":"HELP","state":"REFRACTORY","ms":4.470}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":1000,"max_score_err":1.51e-06,"margin_err":1.48e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"timing","n":20,"min_ms":4.457,"avg_ms":4.603,"max_ms":5.282}
+SSVEP {"t":1125,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.162183,0.190955,0.360179],"winner":"HELP","margin":0.169224,"decision":"HELP","state":"REFRACTORY","ms":4.466}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":1125,"max_score_err":1.75e-06,"margin_err":2.06e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1250,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.202292,0.206700,0.388235],"winner":"HELP","margin":0.181535,"decision":"HELP","state":"REFRACTORY","ms":4.460}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":1250,"max_score_err":9.71e-07,"margin_err":4.18e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1375,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.188850,0.163017,0.416998],"winner":"HELP","margin":0.228149,"decision":"HELP","state":"REFRACTORY","ms":4.482}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":1375,"max_score_err":2.25e-07,"margin_err":1.72e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1500,"stream":"syn_help_snr-20","pass":0,"status":"OK","scores":[0.243276,0.156271,0.376185],"winner":"HELP","margin":0.132909,"decision":"HELP","state":"REFRACTORY","ms":4.486}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":0,"t":1500,"max_score_err":5.6e-07,"margin_err":9.63e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"replay_stream","stream":"syn_help_snr-20","pass":0,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":20.5,"source":"replay","source_state":"running","fs":250.15,"produced":4960,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":24,"degenerate":0,"commands":3,"events_dropped":0,"dec_ms":{"min":4.457,"avg":4.581,"max":5.282},"filter_us":7.27,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10100,"output":2744},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.179000,0.250680,0.188737],"winner":"NO","margin":0.061944,"decision":"NO","state":"CANDIDATE","ms":4.540}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":625,"max_score_err":7.58e-06,"margin_err":1.26e-05,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.141229,0.270985,0.149272],"winner":"NO","margin":0.121714,"decision":"NO","state":"REFRACTORY","ms":4.479}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":750,"max_score_err":1.41e-05,"margin_err":1.03e-05,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_noise_only"}
+SSVEP {"t":875,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.183559,0.188899,0.108116],"winner":"NO","margin":0.005340,"decision":"NO","state":"REFRACTORY","ms":4.440}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":875,"max_score_err":7.47e-06,"margin_err":5.6e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1000,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.161547,0.138943,0.183259],"winner":"HELP","margin":0.021712,"decision":"HELP","state":"REFRACTORY","ms":4.650}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":1000,"max_score_err":3.51e-06,"margin_err":5.54e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1125,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.185510,0.135885,0.146544],"winner":"YES","margin":0.038966,"decision":"YES","state":"REFRACTORY","ms":4.424}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":1125,"max_score_err":2.2e-05,"margin_err":9.87e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1250,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.201732,0.150899,0.142887],"winner":"YES","margin":0.050832,"decision":"YES","state":"REFRACTORY","ms":4.445}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":1250,"max_score_err":1.84e-05,"margin_err":4.29e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1375,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.233601,0.154911,0.196075],"winner":"YES","margin":0.037525,"decision":"YES","state":"ARMED","ms":4.428}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":1375,"max_score_err":6.01e-06,"margin_err":2.74e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1500,"stream":"syn_noise_only","pass":0,"status":"OK","scores":[0.242234,0.175635,0.161302],"winner":"YES","margin":0.066598,"decision":"YES","state":"CANDIDATE","ms":4.420}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":0,"t":1500,"max_score_err":2.2e-05,"margin_err":1.66e-05,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"replay_stream","stream":"syn_noise_only","pass":0,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":25.6,"source":"replay","source_state":"running","fs":249.85,"produced":6234,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":32,"degenerate":0,"commands":4,"events_dropped":0,"dec_ms":{"min":4.420,"avg":4.555,"max":5.282},"filter_us":7.26,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10100,"output":2744},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.219584,0.673368,0.125801],"winner":"NO","margin":0.453784,"decision":"NO","state":"CANDIDATE","ms":4.042}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":625,"max_score_err":1.18e-06,"margin_err":6.77e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.195741,0.667261,0.151434],"winner":"NO","margin":0.471520,"decision":"NO","state":"REFRACTORY","ms":3.989}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":750,"max_score_err":1.44e-06,"margin_err":3.05e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_dead_channel"}
+SSVEP {"t":875,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.244981,0.660295,0.159327],"winner":"NO","margin":0.415313,"decision":"NO","state":"REFRACTORY","ms":3.966}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":875,"max_score_err":1.06e-06,"margin_err":6.48e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1000,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.256079,0.675584,0.124308],"winner":"NO","margin":0.419505,"decision":"NO","state":"REFRACTORY","ms":4.000}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":1000,"max_score_err":7.2e-07,"margin_err":2.47e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1125,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.226690,0.677732,0.143449],"winner":"NO","margin":0.451042,"decision":"NO","state":"REFRACTORY","ms":4.764}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":1125,"max_score_err":5.48e-07,"margin_err":1.73e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1250,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.187562,0.698081,0.149869],"winner":"NO","margin":0.510519,"decision":"NO","state":"REFRACTORY","ms":4.696}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":1250,"max_score_err":8.71e-07,"margin_err":1.18e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1375,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.221184,0.712613,0.159320],"winner":"NO","margin":0.491429,"decision":"NO","state":"REFRACTORY","ms":4.001}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":1375,"max_score_err":3.67e-07,"margin_err":6.08e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1500,"stream":"syn_dead_channel","pass":0,"status":"OK","scores":[0.125212,0.702443,0.185587],"winner":"NO","margin":0.516856,"decision":"NO","state":"REFRACTORY","ms":4.006}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":0,"t":1500,"max_score_err":4.19e-07,"margin_err":7.92e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"health","uptime_s":30.7,"source":"replay","source_state":"running","fs":250.05,"produced":7506,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":40,"degenerate":0,"commands":5,"events_dropped":0,"dec_ms":{"min":3.966,"avg":4.481,"max":5.282},"filter_us":7.24,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2744},"ble":"advertising"}
+SSVEP {"event":"timing","n":20,"min_ms":3.966,"avg_ms":4.359,"max_ms":4.764}
+SSVEP {"event":"replay_stream","stream":"syn_dead_channel","pass":0,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"t":625,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.979}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":625,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":750,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.948}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":750,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":875,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":2.003}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":875,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1000,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.948}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":1000,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1125,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.943}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":1125,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1250,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.947}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":1250,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"event":"health","uptime_s":35.8,"source":"replay","source_state":"running","fs":250.10,"produced":8779,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":46,"degenerate":6,"commands":5,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.152,"max":5.282},"filter_us":7.08,"heap_free":80944,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2744},"ble":"advertising"}
+SSVEP {"t":1375,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.952}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":1375,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1500,"stream":"syn_flat","pass":0,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.944}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":0,"t":1500,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"event":"replay_stream","stream":"syn_flat","pass":0,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"replay_summary","pass":0,"result":"PASS","passed":48,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+I (37206) output: ==== REPLAY PASS 0: PASS (48/48 decision points match Python) ====
+I (40165) replay: pass 1: 6 fixtures, real time (250 Hz)
+SSVEP {"event":"health","uptime_s":40.8,"source":"replay","source_state":"running","fs":100.95,"produced":9287,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":48,"degenerate":8,"commands":5,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.060,"max":5.282},"filter_us":7.05,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.490285,0.140701,0.156535],"winner":"YES","margin":0.333750,"decision":"YES","state":"CANDIDATE","ms":4.569}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":625,"max_score_err":2.83e-06,"margin_err":1.86e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":750,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.446941,0.110999,0.123339],"winner":"YES","margin":0.323602,"decision":"YES","state":"REFRACTORY","ms":4.456}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":750,"max_score_err":1.85e-06,"margin_err":5.09e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"command","label":"YES","t":750,"stream":"syn_yes_snr-15"}
+SSVEP {"t":875,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.454166,0.120667,0.182523],"winner":"YES","margin":0.271643,"decision":"YES","state":"REFRACTORY","ms":4.452}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":875,"max_score_err":2.21e-06,"margin_err":7.24e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1000,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.429991,0.180802,0.220188],"winner":"YES","margin":0.209803,"decision":"YES","state":"REFRACTORY","ms":4.463}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":1000,"max_score_err":2.3e-06,"margin_err":2.23e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1125,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.419126,0.225765,0.299479],"winner":"YES","margin":0.119647,"decision":"YES","state":"REFRACTORY","ms":4.990}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":1125,"max_score_err":2.78e-06,"margin_err":2.17e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1250,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.426023,0.207083,0.282439],"winner":"YES","margin":0.143584,"decision":"YES","state":"REFRACTORY","ms":4.469}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":1250,"max_score_err":1.37e-06,"margin_err":5.02e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1375,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.466294,0.204178,0.242842],"winner":"YES","margin":0.223452,"decision":"YES","state":"REFRACTORY","ms":4.460}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":1375,"max_score_err":7.33e-07,"margin_err":4.69e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1500,"stream":"syn_yes_snr-15","pass":1,"status":"OK","scores":[0.474525,0.246995,0.233832],"winner":"YES","margin":0.227530,"decision":"YES","state":"REFRACTORY","ms":4.453}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":1,"t":1500,"max_score_err":1.03e-06,"margin_err":8.09e-08,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"replay_stream","stream":"syn_yes_snr-15","pass":1,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":45.9,"source":"replay","source_state":"running","fs":249.85,"produced":10559,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":56,"degenerate":8,"commands":6,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.129,"max":5.282},"filter_us":7.07,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.231904,0.333860,0.154165],"winner":"NO","margin":0.101956,"decision":"NO","state":"CANDIDATE","ms":4.539}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":625,"max_score_err":7.68e-07,"margin_err":8.7e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.253594,0.322776,0.143053],"winner":"NO","margin":0.069181,"decision":"NO","state":"REFRACTORY","ms":4.419}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":750,"max_score_err":2.1e-06,"margin_err":3.5e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_no_snr-20"}
+SSVEP {"t":875,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.209065,0.335378,0.239452],"winner":"NO","margin":0.095926,"decision":"NO","state":"REFRACTORY","ms":4.458}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":875,"max_score_err":1.1e-06,"margin_err":3.09e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1000,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.174144,0.277978,0.214125],"winner":"NO","margin":0.063853,"decision":"NO","state":"REFRACTORY","ms":4.446}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":1000,"max_score_err":6.54e-07,"margin_err":3.51e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"timing","n":20,"min_ms":1.943,"avg_ms":3.491,"max_ms":4.990}
+SSVEP {"t":1125,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.176492,0.303922,0.215510],"winner":"NO","margin":0.088412,"decision":"NO","state":"REFRACTORY","ms":4.469}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":1125,"max_score_err":1.28e-06,"margin_err":2.25e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1250,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.174377,0.293273,0.231413],"winner":"NO","margin":0.061861,"decision":"NO","state":"REFRACTORY","ms":4.446}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":1250,"max_score_err":2.15e-06,"margin_err":2.63e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"health","uptime_s":51.0,"source":"replay","source_state":"running","fs":250.10,"produced":11831,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":62,"degenerate":8,"commands":7,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.161,"max":5.282},"filter_us":7.07,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":1375,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.156282,0.278708,0.223623],"winner":"NO","margin":0.055084,"decision":"NO","state":"REFRACTORY","ms":4.513}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":1375,"max_score_err":1.33e-06,"margin_err":1.24e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1500,"stream":"syn_no_snr-20","pass":1,"status":"OK","scores":[0.143459,0.326693,0.160327],"winner":"NO","margin":0.166366,"decision":"NO","state":"REFRACTORY","ms":4.453}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":1,"t":1500,"max_score_err":2.6e-06,"margin_err":5.91e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"replay_stream","stream":"syn_no_snr-20","pass":1,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"t":625,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.265338,0.209132,0.337762],"winner":"HELP","margin":0.072424,"decision":"HELP","state":"CANDIDATE","ms":4.495}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":625,"max_score_err":2.78e-06,"margin_err":2.64e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":750,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.257528,0.195707,0.333343],"winner":"HELP","margin":0.075814,"decision":"HELP","state":"REFRACTORY","ms":4.477}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":750,"max_score_err":8.96e-07,"margin_err":1.27e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"command","label":"HELP","t":750,"stream":"syn_help_snr-20"}
+SSVEP {"t":875,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.190239,0.182679,0.321689],"winner":"HELP","margin":0.131450,"decision":"HELP","state":"REFRACTORY","ms":4.472}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":875,"max_score_err":1.73e-06,"margin_err":8.86e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1000,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.192302,0.177329,0.349987],"winner":"HELP","margin":0.157685,"decision":"HELP","state":"REFRACTORY","ms":4.470}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":1000,"max_score_err":1.51e-06,"margin_err":1.48e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"health","uptime_s":56.0,"source":"replay","source_state":"running","fs":249.90,"produced":13081,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":68,"degenerate":8,"commands":8,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.189,"max":5.282},"filter_us":7.08,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":1125,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.162183,0.190955,0.360179],"winner":"HELP","margin":0.169224,"decision":"HELP","state":"REFRACTORY","ms":4.510}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":1125,"max_score_err":1.75e-06,"margin_err":2.06e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1250,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.202292,0.206700,0.388235],"winner":"HELP","margin":0.181535,"decision":"HELP","state":"REFRACTORY","ms":5.041}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":1250,"max_score_err":9.71e-07,"margin_err":4.18e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1375,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.188850,0.163017,0.416998],"winner":"HELP","margin":0.228149,"decision":"HELP","state":"REFRACTORY","ms":4.482}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":1375,"max_score_err":2.25e-07,"margin_err":1.72e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1500,"stream":"syn_help_snr-20","pass":1,"status":"OK","scores":[0.243276,0.156271,0.376185],"winner":"HELP","margin":0.132909,"decision":"HELP","state":"REFRACTORY","ms":4.487}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":1,"t":1500,"max_score_err":5.6e-07,"margin_err":9.63e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"replay_stream","stream":"syn_help_snr-20","pass":1,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"t":625,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.179000,0.250680,0.188737],"winner":"NO","margin":0.061944,"decision":"NO","state":"CANDIDATE","ms":4.491}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":625,"max_score_err":7.58e-06,"margin_err":1.26e-05,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.141229,0.270985,0.149272],"winner":"NO","margin":0.121714,"decision":"NO","state":"REFRACTORY","ms":4.475}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":750,"max_score_err":1.41e-05,"margin_err":1.03e-05,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_noise_only"}
+SSVEP {"event":"health","uptime_s":61.0,"source":"replay","source_state":"running","fs":250.15,"produced":14333,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":74,"degenerate":8,"commands":9,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.221,"max":5.282},"filter_us":7.09,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":875,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.183559,0.188899,0.108116],"winner":"NO","margin":0.005340,"decision":"NO","state":"REFRACTORY","ms":4.496}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":875,"max_score_err":7.47e-06,"margin_err":5.6e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1000,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.161547,0.138943,0.183259],"winner":"HELP","margin":0.021712,"decision":"HELP","state":"REFRACTORY","ms":4.436}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":1000,"max_score_err":3.51e-06,"margin_err":5.54e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1125,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.185510,0.135885,0.146544],"winner":"YES","margin":0.038966,"decision":"YES","state":"REFRACTORY","ms":4.420}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":1125,"max_score_err":2.2e-05,"margin_err":9.87e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1250,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.201732,0.150899,0.142887],"winner":"YES","margin":0.050832,"decision":"YES","state":"REFRACTORY","ms":4.412}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":1250,"max_score_err":1.84e-05,"margin_err":4.29e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1375,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.233601,0.154911,0.196075],"winner":"YES","margin":0.037525,"decision":"YES","state":"ARMED","ms":4.625}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":1375,"max_score_err":6.01e-06,"margin_err":2.74e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1500,"stream":"syn_noise_only","pass":1,"status":"OK","scores":[0.242234,0.175635,0.161302],"winner":"YES","margin":0.066598,"decision":"YES","state":"CANDIDATE","ms":4.429}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":1,"t":1500,"max_score_err":2.2e-05,"margin_err":1.66e-05,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"timing","n":20,"min_ms":4.412,"avg_ms":4.504,"max_ms":5.041}
+SSVEP {"event":"replay_stream","stream":"syn_noise_only","pass":1,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":66.0,"source":"replay","source_state":"running","fs":249.90,"produced":15586,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":80,"degenerate":8,"commands":9,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.239,"max":5.282},"filter_us":7.09,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.219584,0.673368,0.125801],"winner":"NO","margin":0.453784,"decision":"NO","state":"CANDIDATE","ms":4.046}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":625,"max_score_err":1.18e-06,"margin_err":6.77e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.195741,0.667261,0.151434],"winner":"NO","margin":0.471520,"decision":"NO","state":"REFRACTORY","ms":3.985}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":750,"max_score_err":1.44e-06,"margin_err":3.05e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_dead_channel"}
+SSVEP {"t":875,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.244981,0.660295,0.159327],"winner":"NO","margin":0.415313,"decision":"NO","state":"REFRACTORY","ms":4.134}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":875,"max_score_err":1.06e-06,"margin_err":6.48e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1000,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.256079,0.675584,0.124308],"winner":"NO","margin":0.419505,"decision":"NO","state":"REFRACTORY","ms":4.007}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":1000,"max_score_err":7.2e-07,"margin_err":2.47e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1125,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.226690,0.677732,0.143449],"winner":"NO","margin":0.451042,"decision":"NO","state":"REFRACTORY","ms":4.136}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":1125,"max_score_err":5.48e-07,"margin_err":1.73e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1250,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.187562,0.698081,0.149869],"winner":"NO","margin":0.510519,"decision":"NO","state":"REFRACTORY","ms":3.984}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":1250,"max_score_err":8.71e-07,"margin_err":1.18e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1375,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.221184,0.712613,0.159320],"winner":"NO","margin":0.491429,"decision":"NO","state":"REFRACTORY","ms":4.006}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":1375,"max_score_err":3.67e-07,"margin_err":6.08e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1500,"stream":"syn_dead_channel","pass":1,"status":"OK","scores":[0.125212,0.702443,0.185587],"winner":"NO","margin":0.516856,"decision":"NO","state":"REFRACTORY","ms":4.010}
+SSVEP {"check":"PASS","stream":"syn_dead_channel","pass":1,"t":1500,"max_score_err":4.19e-07,"margin_err":7.92e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"replay_stream","stream":"syn_dead_channel","pass":1,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":71.1,"source":"replay","source_state":"running","fs":249.95,"produced":16859,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":88,"degenerate":8,"commands":10,"events_dropped":0,"dec_ms":{"min":1.943,"avg":4.221,"max":5.282},"filter_us":7.08,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.979}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":625,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":750,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.924}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":750,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":875,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":2.656}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":875,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1000,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.944}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":1000,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1125,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.943}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":1125,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1250,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.939}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":1250,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1375,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":2.593}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":1375,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"t":1500,"stream":"syn_flat","pass":1,"status":"DEGENERATE","scores":[0.000000,0.000000,0.000000],"winner":"NONE","margin":0.000000,"decision":"REJECT","state":"ARMED","ms":1.940}
+SSVEP {"check":"PASS","stream":"syn_flat","pass":1,"t":1500,"expected":"DEGENERATE","got":"DEGENERATE"}
+SSVEP {"event":"replay_stream","stream":"syn_flat","pass":1,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"replay_summary","pass":1,"result":"PASS","passed":48,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+I (76206) output: ==== REPLAY PASS 1: PASS (48/48 decision points match Python) ====
+SSVEP {"event":"health","uptime_s":76.1,"source":"replay","source_state":"running","fs":227.79,"produced":18000,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":96,"degenerate":16,"commands":10,"events_dropped":0,"dec_ms":{"min":1.924,"avg":4.046,"max":5.282},"filter_us":7.02,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+I (79165) replay: pass 2: 6 fixtures, real time (250 Hz)
+SSVEP {"event":"health","uptime_s":81.1,"source":"replay","source_state":"running","fs":123.06,"produced":18619,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":96,"degenerate":16,"commands":10,"events_dropped":0,"dec_ms":{"min":1.924,"avg":4.046,"max":5.282},"filter_us":7.01,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.490285,0.140701,0.156535],"winner":"YES","margin":0.333750,"decision":"YES","state":"CANDIDATE","ms":4.540}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":625,"max_score_err":2.83e-06,"margin_err":1.86e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":750,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.446941,0.110999,0.123339],"winner":"YES","margin":0.323602,"decision":"YES","state":"REFRACTORY","ms":4.461}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":750,"max_score_err":1.85e-06,"margin_err":5.09e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"command","label":"YES","t":750,"stream":"syn_yes_snr-15"}
+SSVEP {"t":875,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.454166,0.120667,0.182523],"winner":"YES","margin":0.271643,"decision":"YES","state":"REFRACTORY","ms":4.460}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":875,"max_score_err":2.21e-06,"margin_err":7.24e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1000,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.429991,0.180802,0.220188],"winner":"YES","margin":0.209803,"decision":"YES","state":"REFRACTORY","ms":4.472}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":1000,"max_score_err":2.3e-06,"margin_err":2.23e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"timing","n":20,"min_ms":1.924,"avg_ms":3.357,"max_ms":4.540}
+SSVEP {"t":1125,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.419126,0.225765,0.299479],"winner":"YES","margin":0.119647,"decision":"YES","state":"REFRACTORY","ms":4.461}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":1125,"max_score_err":2.78e-06,"margin_err":2.17e-06,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1250,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.426023,0.207083,0.282439],"winner":"YES","margin":0.143584,"decision":"YES","state":"REFRACTORY","ms":4.456}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":1250,"max_score_err":1.37e-06,"margin_err":5.02e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1375,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.466294,0.204178,0.242842],"winner":"YES","margin":0.223452,"decision":"YES","state":"REFRACTORY","ms":4.464}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":1375,"max_score_err":7.33e-07,"margin_err":4.69e-07,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"t":1500,"stream":"syn_yes_snr-15","pass":2,"status":"OK","scores":[0.474525,0.246995,0.233832],"winner":"YES","margin":0.227530,"decision":"YES","state":"REFRACTORY","ms":4.461}
+SSVEP {"check":"PASS","stream":"syn_yes_snr-15","pass":2,"t":1500,"max_score_err":1.03e-06,"margin_err":8.09e-08,"exp_winner":"YES","winner":"YES","exp_decision":"YES","decision":"YES"}
+SSVEP {"event":"replay_stream","stream":"syn_yes_snr-15","pass":2,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":86.2,"source":"replay","source_state":"running","fs":249.95,"produced":19884,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":104,"degenerate":16,"commands":11,"events_dropped":0,"dec_ms":{"min":1.924,"avg":4.078,"max":5.282},"filter_us":7.03,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.231904,0.333860,0.154165],"winner":"NO","margin":0.101956,"decision":"NO","state":"CANDIDATE","ms":4.539}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":625,"max_score_err":7.68e-07,"margin_err":8.7e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.253594,0.322776,0.143053],"winner":"NO","margin":0.069181,"decision":"NO","state":"REFRACTORY","ms":4.444}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":750,"max_score_err":2.1e-06,"margin_err":3.5e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_no_snr-20"}
+SSVEP {"t":875,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.209065,0.335378,0.239452],"winner":"NO","margin":0.095926,"decision":"NO","state":"REFRACTORY","ms":4.462}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":875,"max_score_err":1.1e-06,"margin_err":3.09e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1000,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.174144,0.277978,0.214125],"winner":"NO","margin":0.063853,"decision":"NO","state":"REFRACTORY","ms":4.450}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":1000,"max_score_err":6.54e-07,"margin_err":3.51e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1125,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.176492,0.303922,0.215510],"winner":"NO","margin":0.088412,"decision":"NO","state":"REFRACTORY","ms":4.488}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":1125,"max_score_err":1.28e-06,"margin_err":2.25e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1250,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.174377,0.293273,0.231413],"winner":"NO","margin":0.061861,"decision":"NO","state":"REFRACTORY","ms":5.001}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":1250,"max_score_err":2.15e-06,"margin_err":2.63e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1375,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.156282,0.278708,0.223623],"winner":"NO","margin":0.055084,"decision":"NO","state":"REFRACTORY","ms":4.469}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":1375,"max_score_err":1.33e-06,"margin_err":1.24e-06,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":1500,"stream":"syn_no_snr-20","pass":2,"status":"OK","scores":[0.143459,0.326693,0.160327],"winner":"NO","margin":0.166366,"decision":"NO","state":"REFRACTORY","ms":4.459}
+SSVEP {"check":"PASS","stream":"syn_no_snr-20","pass":2,"t":1500,"max_score_err":2.6e-06,"margin_err":5.91e-07,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"replay_stream","stream":"syn_no_snr-20","pass":2,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"event":"health","uptime_s":91.3,"source":"replay","source_state":"running","fs":250.05,"produced":21159,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":112,"degenerate":16,"commands":12,"events_dropped":0,"dec_ms":{"min":1.924,"avg":4.111,"max":5.282},"filter_us":7.04,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":625,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.265338,0.209132,0.337762],"winner":"HELP","margin":0.072424,"decision":"HELP","state":"CANDIDATE","ms":4.694}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":625,"max_score_err":2.78e-06,"margin_err":2.64e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":750,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.257528,0.195707,0.333343],"winner":"HELP","margin":0.075814,"decision":"HELP","state":"REFRACTORY","ms":4.473}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":750,"max_score_err":8.96e-07,"margin_err":1.27e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"command","label":"HELP","t":750,"stream":"syn_help_snr-20"}
+SSVEP {"t":875,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.190239,0.182679,0.321689],"winner":"HELP","margin":0.131450,"decision":"HELP","state":"REFRACTORY","ms":4.456}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":875,"max_score_err":1.73e-06,"margin_err":8.86e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1000,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.192302,0.177329,0.349987],"winner":"HELP","margin":0.157685,"decision":"HELP","state":"REFRACTORY","ms":4.474}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":1000,"max_score_err":1.51e-06,"margin_err":1.48e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1125,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.162183,0.190955,0.360179],"winner":"HELP","margin":0.169224,"decision":"HELP","state":"REFRACTORY","ms":4.877}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":1125,"max_score_err":1.75e-06,"margin_err":2.06e-06,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1250,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.202292,0.206700,0.388235],"winner":"HELP","margin":0.181535,"decision":"HELP","state":"REFRACTORY","ms":4.473}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":1250,"max_score_err":9.71e-07,"margin_err":4.18e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"t":1375,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.188850,0.163017,0.416998],"winner":"HELP","margin":0.228149,"decision":"HELP","state":"REFRACTORY","ms":4.474}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":1375,"max_score_err":2.25e-07,"margin_err":1.72e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"health","uptime_s":96.4,"source":"replay","source_state":"running","fs":249.95,"produced":22431,"dropped":0,"drdy_timeouts":0,"missed_drdy":0,"spi_errors":0,"bad_status":0,"q_hw":2,"q_len":1024,"decisions":119,"degenerate":16,"commands":13,"events_dropped":0,"dec_ms":{"min":1.924,"avg":4.138,"max":5.282},"filter_us":7.05,"heap_free":80792,"heap_min":71872,"stack_free":{"source":2208,"decoder":10068,"output":2648},"ble":"advertising"}
+SSVEP {"t":1500,"stream":"syn_help_snr-20","pass":2,"status":"OK","scores":[0.243276,0.156271,0.376185],"winner":"HELP","margin":0.132909,"decision":"HELP","state":"REFRACTORY","ms":4.558}
+SSVEP {"check":"PASS","stream":"syn_help_snr-20","pass":2,"t":1500,"max_score_err":5.6e-07,"margin_err":9.63e-07,"exp_winner":"HELP","winner":"HELP","exp_decision":"HELP","decision":"HELP"}
+SSVEP {"event":"timing","n":20,"min_ms":4.444,"avg_ms":4.531,"max_ms":5.001}
+SSVEP {"event":"replay_stream","stream":"syn_help_snr-20","pass":2,"result":"PASS","passed":8,"failed":0,"near_threshold":0,"missing":0,"unexpected":0}
+SSVEP {"t":625,"stream":"syn_noise_only","pass":2,"status":"OK","scores":[0.179000,0.250680,0.188737],"winner":"NO","margin":0.061944,"decision":"NO","state":"CANDIDATE","ms":4.487}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":2,"t":625,"max_score_err":7.58e-06,"margin_err":1.26e-05,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"t":750,"stream":"syn_noise_only","pass":2,"status":"OK","scores":[0.141229,0.270985,0.149272],"winner":"NO","margin":0.121714,"decision":"NO","state":"REFRACTORY","ms":4.494}
+SSVEP {"check":"PASS","stream":"syn_noise_only","pass":2,"t":750,"max_score_err":1.41e-05,"margin_err":1.03e-05,"exp_winner":"NO","winner":"NO","exp_decision":"NO","decision":"NO"}
+SSVEP {"event":"command","label":"NO","t":750,"stream":"syn_noise_only"}
+SSVEP {"t":875,"stream":"syn_noise_only","pass":2,"status":"OK","scores":[0.183559,0.188899,0.108116],"winner":"NO","margin":0.005340,"decision":"NO","state":"REFRACTORY","ms":4.437}

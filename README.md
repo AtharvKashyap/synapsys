@@ -23,6 +23,9 @@ iPhone app.
 
 > SynapSys is a student senior-design prototype. It is not a medical device.
 
+**Picking up the project?** Start with [docs/HANDOVER.md](docs/HANDOVER.md): current status,
+the team PCB and headset wiring, known issues, and the step-by-step plan to completion.
+
 ---
 
 ## Contents
@@ -329,9 +332,10 @@ synapsys/
 | Live demo on the ESP32-S3 dev board: 5 scenarios + made-up signals | 72/72 decisions match Python; answer ~3 s after the flicker starts |
 | Our PCB (ESP32-WROOM-32): built-in self-test | 48/48 on 5 runs in a row, 4.0 ms per decision |
 | Live demo on our PCB, Bluetooth straight to the iPhone | all 5 scenarios correct, ~7 ms per decision |
+| Our PCB's ADS1299, no electrodes ([report](docs/report/pcb/PCB_BRINGUP_REPORT.md)) | all 8 channels: test signal 3.74 mV (datasheet 3.75), noise 0.14 µV RMS (datasheet 0.14) |
 
-**What is not proven yet:** nobody has worn SynapSys's own electrodes yet (the ADS1299 on our
-PCB is not tested yet), so the project's target of **≥ 85 % accuracy within ≤ 5 s** is
+**What is not proven yet:** nobody has worn SynapSys's own electrodes yet (the ADS1299 itself
+is verified, electrodes are next), so the project's target of **≥ 85 % accuracy within ≤ 5 s** is
 untested on our own hardware. Details: [docs/validation.md](docs/validation.md).
 
 ---

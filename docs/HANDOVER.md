@@ -83,6 +83,32 @@ is the common reference):
 The names are set once in `sdkconfig.wroom32.defaults` (`CONFIG_SYNAPSYS_ADS_CH_NAMES`); CH1–CH4
 must stay O1, Oz, O2, POz (the firmware checks this at start-up).
 
+**Physical layout of H1** (2 rows x 12 male pins, 2.54 mm; female Dupont wires fit). Find pin 1
+first: it is the only **square** pad. The column with the square pad holds the odd pins (all
+"−" inputs), the other column the even pins (all "+" inputs). Read from the final PCB file.
+
+```
+            odd column (SQUARE pad)            even column
+            = channel "−" inputs               = channel "+" inputs
+ row 1   [■ 1]  CH8 −   (empty)           [ 2]  CH8 +  <- PO4
+ row 2   [ 3]   CH7 −   (empty)           [ 4]  CH7 +  <- PO3
+ row 3   [ 5]   CH6 −   (empty)           [ 6]  CH6 +  <- P2
+ row 4   [ 7]   CH5 −   (empty)           [ 8]  CH5 +  <- P1
+ row 5   [ 9]   CH4 −   (empty)           [10]  CH4 +  <- POz   (decoder)
+ row 6   [11]   CH3 −   (empty)           [12]  CH3 +  <- O2    (decoder)
+ row 7   [13]   CH2 −   (empty)           [14]  CH2 +  <- Oz    (decoder)
+ row 8   [15]   CH1 −   (empty)           [16]  CH1 +  <- O1    (decoder)
+ row 9   [17]   BIAS    <- F2             [18]  BIAS   (same net as 17)
+ row 10  [19]   SRB1    <- F1 (reference) [20]  SRB2   (empty)
+ row 11  [21]   GND                       [22]  GND
+ row 12  [23]   GND                       [24]  GND
+```
+
+Leave pins 1-15 (odd) and 20 empty: the firmware connects SRB1 (F1) to every channel's "−"
+input inside the ADS1299, so each back channel is measured against F1; a wire on a "−" pin
+would break that. If a trace in the viewer looks wrong (e.g. a blink on the wrong channel),
+check its wire against this layout.
+
 ## 4. Known issues
 
 1. **macOS USB driver loses data on the raw stream.** The board drops nothing, but macOS's

@@ -99,6 +99,34 @@ python -m synapsys_stimulus
 
 Press Esc to stop the renderer.
 
+## Wang-style screen (separate; the renderer above is unchanged)
+
+A second screen built on the stimulus of Wang et al. 2017 (the benchmark our decoder
+was validated on): a black background and three plain boxes, flickering
+with Wang's `½(1 + sin(2π f i / 60))` (0 = black, 1 = white). Each word sits under its box
+in steady light grey, so it stays readable while the box flickers and adds no flicker of
+its own. No fixation dot, no decoration. Boxes are 4.0° (`--wang-size` for Wang's
+3.2°, `--box-deg N` for any size) with a dim steady outline, arranged as a triangle (YES
+and NO on top, HELP below, every pair two box-widths apart; `--arrangement row` for one
+row). Sizes are in visual degrees, so pass your monitor's visible width and sit at 70 cm.
+The flicker is computed from the measured refresh rate, so it is right at 60 or 120 Hz.
+
+```bash
+synapsys-wang-screen --screen-width-cm 52.3                 # use mode: what patients see
+synapsys-wang-screen --mode test --screen-width-cm 52.3     # Wang's cue-guided protocol
+synapsys-wang-screen --snapshot wang_screen.png             # one static frame, no flicker
+```
+
+- **use**: all boxes flicker continuously; the person looks at the word they mean. Esc quits.
+- **test**: space to start; per trial 0.5 s red cue → 5 s flicker with a small red
+  triangle above the target → 0.5 s blank; each target once per block (seeded order),
+  6 blocks, rest screen between blocks. Writes `logs/wang_trials_*.csv` and
+  `logs/wang_frames_*.csv` (flip times on the PsychoPy clock).
+- Full screen takes over the display (best frame timing for EEG); Esc or Q quits.
+  `--windowed` opens a normal window you can switch away from, boxes still true size.
+- Code: `wang_layout.py` (geometry, timing, trial order; tested without PsychoPy) and
+  `wang_screen.py` (PsychoPy window).
+
 ## Tests
 
 ```bash

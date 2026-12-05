@@ -20,6 +20,7 @@ dev = [
 
 [project.scripts]
 synapsys-stimulus = "synapsys_stimulus.renderer:main"
+synapsys-wang-screen = "synapsys_stimulus.wang_screen:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

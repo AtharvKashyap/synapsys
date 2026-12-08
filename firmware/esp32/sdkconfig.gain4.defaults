@@ -1,0 +1,3 @@
+# Diagnostic: ADS1299 PGA gain 4 (input range +-1.125 V). Layer LAST on top of the ads_live overlays.
+# Holds the ~0.5 V offset between dry brush electrodes and a wet Ag/AgCl (ECG pad) reference.
+CONFIG_SYNAPSYS_ADS_GAIN=4

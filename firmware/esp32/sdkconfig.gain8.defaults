@@ -1,0 +1,4 @@
+# Diagnostic: ADS1299 PGA gain 8 instead of 24 (input range +-562 mV instead of +-187.5 mV).
+# Layer LAST on top of the ads_live overlays. Shows whether pinned channels are large
+# electrode DC offsets (come into range) or no contact at all (stay pinned).
+CONFIG_SYNAPSYS_ADS_GAIN=8

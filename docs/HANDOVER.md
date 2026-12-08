@@ -124,7 +124,9 @@ check its wire against this layout.
    charge the battery from itself. See 5.10 for the test. Everything works on USB power.
 3. **Front reference (F1) picks up eye blinks and eye movements**, which then appear on every
    back channel. CCA tolerates some of this; if blinks swamp the signal, try an earlobe or
-   mastoid reference (needs only rewiring SRB1).
+   mastoid reference (needs only rewiring SRB1). First tests on a person (forehead dry brush vs
+   mastoid ECG pads, no gel): [report/electrodes/REFERENCE_COMPARISON.md](report/electrodes/REFERENCE_COMPARISON.md).
+   Neither gave EEG; the dry brushes at O1/Oz/O2/POz did not hold contact through hair.
 4. Once, a capture stopped after 20 s (not reproduced in 120 s); `board_check.py` now flags it.
 
 ## 5. Plan of action until project completion

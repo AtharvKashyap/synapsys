@@ -45,7 +45,9 @@ easy to get wrong.
   Python (`io/serial_log.py`, `scripts/esp32_benchmark.py`, `firmware/tools/board_check.py`):
   `SSVEP {json}`, `RAW <seq> <uV ...>` (4 values, or one per ADS channel with the
   all-channel stream; names in the `raw_info` line), host-feed `B/S/E/Y`. Change both sides together.
-* Raw EEG stays out of git (`data/` is ignored). Evidence logs of test signals are fine
+* Raw EEG stays out of git (`data/` is ignored), with one exception: our own pilot recordings
+  in `data/pilot/` (gzipped serial logs, volunteers by code only, e.g. S01; see its README).
+  The Wang benchmark and anything derived from it are never committed. Evidence logs of test signals are fine
   (`firmware/reports/`). Results go under `results/<run_id>/` with config, run ID and per-trial
   predictions.
 

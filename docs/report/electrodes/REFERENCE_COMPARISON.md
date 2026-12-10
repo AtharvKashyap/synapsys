@@ -111,15 +111,15 @@ idf.py -B build_wroom32 -D IDF_TARGET=esp32 -D SDKCONFIG=build_wroom32/sdkconfig
   build flash -p PORT
 ```
 
-Figure and tables, from the saved serial captures (raw EEG stays out of git, under `data/`):
+Figure and tables, from the pilot recordings in [`data/pilot/`](../../../data/pilot/README.md):
 
 ```bash
 .venv/bin/python scripts/compare_reference_sessions.py --exclude-identical --out docs/report/electrodes \
-  --session Dec5-capture-g24:forehead:24:data/pilot/2026-12-05/live2.log \
-  --session Dec5-viewer-g24:forehead:24:data/pilot/2026-12-05/fitting.serial.log \
-  --session Dec5-viewer-g8:forehead:8:data/pilot/2026-12-05/fitting3.serial.log \
-  --session Dec8-capture-g8:mastoid:8:data/pilot/2026-12-08/mastoid1.log \
-  --session Dec8-capture-g4:mastoid:4:data/pilot/2026-12-08/gain4.log \
-  --session Dec8-viewer1-g4:mastoid:4:data/pilot/2026-12-08/mastoid_fitting.serial.log \
-  --session Dec8-viewer2-g4:mastoid:4:data/pilot/2026-12-08/mastoid_fitting2.serial.log
+  --session Dec5-capture-g24:forehead:24:data/pilot/2026-12-05/live2.log.gz \
+  --session Dec5-viewer-g24:forehead:24:data/pilot/2026-12-05/fitting.serial.log.gz \
+  --session Dec5-viewer-g8:forehead:8:data/pilot/2026-12-05/fitting3.serial.log.gz \
+  --session Dec8-capture-g8:mastoid:8:data/pilot/2026-12-08/mastoid1.log.gz \
+  --session Dec8-capture-g4:mastoid:4:data/pilot/2026-12-08/gain4.log.gz \
+  --session Dec8-viewer1-g4:mastoid:4:data/pilot/2026-12-08/mastoid_fitting.serial.log.gz \
+  --session Dec8-viewer2-g4:mastoid:4:data/pilot/2026-12-08/mastoid_fitting2.serial.log.gz
 ```

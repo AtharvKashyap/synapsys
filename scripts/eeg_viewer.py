@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import gzip
 import json
 import threading
 import time
@@ -148,7 +149,8 @@ def paced(items, buf: Buffer, stop) -> None:
 
 
 def log_source(path: Path, buf: Buffer, stop) -> None:
-    lines = path.read_text(errors="replace").splitlines()
+    raw = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
+    lines = raw.decode("utf-8", errors="replace").splitlines()
     buf.label = f"replay of {path.name}"
     seq = 0
     while not stop.is_set():

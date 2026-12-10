@@ -1,7 +1,8 @@
 # data/
 
 Raw EEG is **not** committed (size + licensing). Everything here except this
-README and `.gitkeep` is git-ignored.
+README, `.gitkeep` and our own pilot recordings in [`pilot/`](pilot/README.md) is
+git-ignored. The Wang benchmark below is never committed.
 
 ## Wang et al. 2017 SSVEP Benchmark (Tsinghua)
 

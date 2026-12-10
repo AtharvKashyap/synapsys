@@ -17,8 +17,7 @@ Several sessions may share a REFERENCE; the figure pools them per reference.
 ``--exclude-identical`` drops samples where O1/Oz/O2/POz read the same value within 3 mV
 (electrodes off the head and touching each other: not a contact measurement).
 
-Raw EEG stays out of git: keep the captures under data/ (ignored) and commit only the
-report this writes.
+Captures may be gzipped (``.log.gz``, as in data/pilot/).
 
     .venv/bin/python scripts/compare_reference_sessions.py \
         --session forehead-g24:forehead:24:data/pilot/live2.log \
@@ -29,6 +28,7 @@ report this writes.
 from __future__ import annotations
 
 import argparse
+import gzip
 from collections import OrderedDict
 from pathlib import Path
 
@@ -44,8 +44,9 @@ MIN_WINDOWS = 3  # hum/drift need >= 12 s fully in range, else reported as missi
 
 def load_raw(path: Path) -> np.ndarray:
     """RAW sample rows (uV) in file order; corrupted lines are skipped."""
+    data = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
     rows = []
-    for line in path.read_bytes().decode("ascii", "replace").splitlines():
+    for line in data.decode("ascii", "replace").splitlines():
         if not line.startswith("RAW "):
             continue
         parts = line.split()

@@ -14,7 +14,7 @@ PCB design files: [hardware/pcb/](../hardware/pcb/README.md).
 | Team PCB (ESP32-WROOM-32 + ADS1299) | Powered, programmed, decoder verified on the chip |
 | ADS1299 on the PCB | **Verified without electrodes**: all 8 channels, test signal and noise floor match the datasheet |
 | Laptop tools for real EEG | Live viewer, 8-channel recording, device-vs-Python check |
-| Electrodes on a person | **Next step** (section 5) |
+| Electrodes on a person | Tried 2026-12-05 and 12-08 with dry brushes, no gel: **no usable EEG yet**; get gel for O1/Oz/O2/POz ([report](report/electrodes/EXPERIMENTS_2026-12-08.md), data in `data/pilot/`) |
 | Calibration + held-out accuracy (≥ 85 %), latency (≤ 5 s) | Not started (needs electrode data) |
 | Battery operation | Not tested; suspected design issue (section 4) |
 
@@ -125,7 +125,8 @@ check its wire against this layout.
 3. **Front reference (F1) picks up eye blinks and eye movements**, which then appear on every
    back channel. CCA tolerates some of this; if blinks swamp the signal, try an earlobe or
    mastoid reference (needs only rewiring SRB1). First tests on a person (forehead dry brush vs
-   mastoid ECG pads, no gel): [report/electrodes/REFERENCE_COMPARISON.md](report/electrodes/REFERENCE_COMPARISON.md).
+   mastoid ECG pads, no gel): [report/electrodes/REFERENCE_COMPARISON.md](report/electrodes/REFERENCE_COMPARISON.md),
+   session log [report/electrodes/EXPERIMENTS_2026-12-08.md](report/electrodes/EXPERIMENTS_2026-12-08.md).
    Neither gave EEG; the dry brushes at O1/Oz/O2/POz did not hold contact through hair.
 4. Once, a capture stopped after 20 s (not reproduced in 120 s); `board_check.py` now flags it.
 

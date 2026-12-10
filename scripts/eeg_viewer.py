@@ -197,6 +197,62 @@ def design_filters(mains: float):
     return np.vstack([bp, tf2sos(b, a)])
 
 
+# Per-channel status (last STATUS_S seconds of raw uV). A plausibility check for fitting
+# electrodes, not proof of brain activity: the eyes-closed alpha test is the proof.
+STATUS_S = 4.0
+PINNED, BRAIN, NOT_BRAIN = "PINNED", "BRAIN WAVE", "NOT BRAIN WAVE"
+EEG_RMS_UV = (2.0, 75.0)  # 1-40 Hz RMS of scalp EEG (eyes closed alpha can reach ~50 uV)
+MAX_DRIFT_MV_S = 2.0  # faster than this = contact still settling
+MIN_SLOPE_RATIO = 2.0  # EEG power falls with frequency: 2-15 Hz vs 20-40 Hz
+
+
+def channel_status(raw_uv: np.ndarray, sos, full_scale_uv: float | None = None):
+    """(label, reason) for one channel's recent raw samples in uV.
+
+    PINNED when >20 % of samples sit at the ADC limit: ``full_scale_uv`` (VREF / gain) if
+    known, else a value above 150 mV that the channel keeps hitting exactly. Otherwise
+    BRAIN WAVE when the 1-40 Hz activity (mains notched) is EEG-sized, the level is not
+    drifting fast and the spectrum falls with frequency; NOT BRAIN WAVE with the reason.
+    """
+    v = np.asarray(raw_uv, dtype=float)
+    if v.size < int(FS):
+        return NOT_BRAIN, "waiting for data"
+    peak = float(np.max(np.abs(v)))
+    if full_scale_uv is not None:
+        at_limit = np.abs(v) >= 0.999 * full_scale_uv
+    else:
+        at_limit = (np.abs(v) >= peak - 1.0) & (peak > 150_000.0)
+    if at_limit.mean() > 0.2:
+        return PINNED, f"stuck at {np.sign(v[at_limit][0]) * peak / 1000:+.0f} mV"
+    t = np.arange(v.size) / FS
+    trend = np.polyfit(t, v, 1)
+    drift_mv_s = abs(trend[0]) / 1000.0
+    y = sosfiltfilt(sos, v - np.polyval(trend, t))  # detrend first: no filter edge transients
+    edge = int(0.5 * FS)  # the sharp mains notch rings at both ends: judge the middle only
+    y = y[edge:-edge] if y.size > 4 * edge else y
+    rms = float(np.std(y))
+    if rms < EEG_RMS_UV[0]:
+        return NOT_BRAIN, f"too flat ({rms:.1f} µV)"
+    if rms > EEG_RMS_UV[1]:
+        size = f"{rms / 1000:.1f} mV" if rms >= 1000 else f"{rms:.0f} µV"
+        return NOT_BRAIN, f"too large ({size})"
+    if drift_mv_s > MAX_DRIFT_MV_S:
+        return NOT_BRAIN, f"settling ({drift_mv_s:.1f} mV/s)"
+    f, p = welch(y, fs=FS, nperseg=min(y.size, int(2 * FS)))
+    low = p[(f >= 2) & (f <= 15)].mean()
+    high = p[(f >= 20) & (f <= 40)].mean()
+    if high > 0 and low / high < MIN_SLOPE_RATIO:
+        return NOT_BRAIN, f"flat spectrum ({rms:.0f} µV, noise/muscle)"
+    return BRAIN, f"{rms:.0f} µV"
+
+
+STATUS_STYLE = {  # reserved status colours, always with a symbol + word
+    BRAIN: ("●", "#0f7b4f"),
+    NOT_BRAIN: ("▲", "#a35c00"),
+    PINNED: ("■", "#c0362c"),
+}
+
+
 def run(args) -> int:
     import matplotlib
 
@@ -228,7 +284,11 @@ def run(args) -> int:
             break  # samples but no raw_info (capture started mid-stream)
         time.sleep(0.1)
     width = len(buf.names) if buf.names else (buf.snapshot().shape[1] if buf.total else 4)
-    names = buf.names or [f"CH{i + 1}" for i in range(width)]
+    # No raw_info line (joined mid-stream): 8 channels = the team headset order (CH1..CH8).
+    fallback = (
+        list(WANG_NAMES) if width == len(WANG_NAMES) else [f"CH{i + 1}" for i in range(width)]
+    )
+    names = buf.names or fallback
     names = names[: len(SERIES)]
     nch = len(names)
 
@@ -247,9 +307,25 @@ def run(args) -> int:
     n_tr = int(TRACE_S * FS)
     t_axis = np.arange(n_tr) / FS - TRACE_S
     trace_lines = []
+    status_txt = []
+    full_scale = 4.5e6 / args.gain if args.gain else None
+    status_sos = design_filters(args.mains or (50.0 if args.wang else 60.0))
     for i, ax in enumerate(trace_ax):
         (ln,) = ax.plot(t_axis, np.zeros(n_tr), color=SERIES[i], linewidth=1.0)
         trace_lines.append(ln)
+        status_txt.append(
+            ax.text(
+                0.005,
+                0.97,
+                "",
+                transform=ax.transAxes,
+                va="top",
+                ha="left",
+                fontsize=8.5,
+                color=INK,
+                bbox={"facecolor": SURFACE, "edgecolor": GRID, "pad": 1.5},
+            )
+        )
         ax.set_xlim(-TRACE_S, 0)
         ax.set_ylabel(f"{names[i]}\nµV", color=INK2, rotation=0, labelpad=22, va="center")
         if i < nch - 1:
@@ -324,6 +400,14 @@ def run(args) -> int:
             ln.set_ydata(np.concatenate([np.full(pad, np.nan), y[:, i]]) if pad else y[:, i])
             sc = state["scale"]
             trace_ax[i].set_ylim(-sc, sc)
+        if time.monotonic() >= state.get("status_next", 0.0):  # labels every 0.5 s
+            state["status_next"] = time.monotonic() + 0.5
+            recent = x[-int(STATUS_S * FS) :]
+            for i, txt in enumerate(status_txt):
+                label, why = channel_status(recent[:, i], status_sos, full_scale)
+                sym, col = STATUS_STYLE[label]
+                txt.set_text(f"{sym} {label} · {why}")
+                txt.set_color(col)
         seg = x[-int(PSD_S * FS) :]
         seg = seg - seg.mean(axis=0)
         f, p = welch(seg, fs=FS, nperseg=min(len(seg), int(2 * FS)), axis=0)
@@ -389,6 +473,9 @@ def main() -> int:
     ap.add_argument("--data-dir", type=Path, default=Path("data/benchmark"))
     ap.add_argument("--mains", type=float, help="notch frequency (default 60; Wang: 50)")
     ap.add_argument("--scale", type=float, default=50.0, help="trace range ±µV (up/down keys)")
+    ap.add_argument(
+        "--gain", type=int, help="ADS1299 gain of the firmware (exact PINNED limit = 4.5 V / gain)"
+    )
     ap.add_argument("--save", type=Path, help="with --port: write every received line here")
     ap.add_argument("--snapshot", type=Path, help="no window: run, then save one PNG and exit")
     ap.add_argument("--wait", type=float, default=15.0, help="seconds to wait for first data")

@@ -128,6 +128,8 @@ check its wire against this layout.
    mastoid ECG pads, no gel): [report/electrodes/REFERENCE_COMPARISON.md](report/electrodes/REFERENCE_COMPARISON.md),
    session log [report/electrodes/EXPERIMENTS_2026-12-08.md](report/electrodes/EXPERIMENTS_2026-12-08.md).
    Neither gave EEG; the dry brushes at O1/Oz/O2/POz did not hold contact through hair.
+   Gain choice for dry electrodes: bench sweep of the noise floor at gain 2/8/24 in
+   [report/gain_sweep/GAIN_SWEEP.md](report/gain_sweep/GAIN_SWEEP.md) (gain 2 adds ~0.4 µVrms).
 4. Once, a capture stopped after 20 s (not reproduced in 120 s); `board_check.py` now flags it.
 
 ## 5. Plan of action until project completion

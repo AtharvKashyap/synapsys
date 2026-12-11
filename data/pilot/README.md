@@ -64,3 +64,18 @@ volunteer looking at one target; sample ranges are `RAW <seq>`, ±1 s):
 
 Gain 8 / gain 4 builds: `ads_live` + `firmware/esp32/sdkconfig.gain8.defaults` /
 `sdkconfig.gain4.defaults`.
+
+## 2026-12-10 — bench gain sweep (no person; electrodes disconnected inside the chip)
+
+| File | Firmware | Gain | Length | What |
+|---|---|---|---|---|
+| `2026-12-10_gain_sweep/short_g2.log.gz` | `ads_short` | 2 | 3 min | inputs shorted: noise floor |
+| `2026-12-10_gain_sweep/short_g8.log.gz` | `ads_short` | 8 | 3 min | inputs shorted: noise floor |
+| `2026-12-10_gain_sweep/short_g24.log.gz` | `ads_short` | 24 | 1.6 min | inputs shorted: noise floor (cut short by a USB dropout) |
+| `2026-12-10_gain_sweep/test_g2.log.gz` | `ads_test` | 2 | 1 min | internal ~1 Hz test signal |
+| `2026-12-10_gain_sweep/test_g8.log.gz` | `ads_test` | 8 | 1 min | internal ~1 Hz test signal |
+| `2026-12-10_gain_sweep/test_g24.log.gz` | `ads_test` | 24 | 1 min | internal ~1 Hz test signal |
+
+Each capture starts at a board reset (boot log included). Results:
+[docs/report/gain_sweep/GAIN_SWEEP.md](../../docs/report/gain_sweep/GAIN_SWEEP.md),
+made with `scripts/gain_sweep.py`.
